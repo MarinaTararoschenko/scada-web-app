@@ -22,13 +22,13 @@
 
   <!-- Transformer cards -->
   <div class="wrapper">
-    @for (deviceId of ['TR_01', 'TR_02', 'TR_03']; track deviceId) {
+    @for (deviceId of devices(); track deviceId) {
       <app-transformer-card [deviceId]="deviceId" [alarmsMap]="alarmsMap()"></app-transformer-card>
     }
   </div>
 
   <!-- Schema -->
-  <app-svg-schema [alarmsMap]="alarmsMap()"></app-svg-schema>
+  <app-svg-schema [alarmsMap]="alarmsMap()" [devices]="devices()"></app-svg-schema>
 
   <!-- Debugger -->
   <div class="debugger">

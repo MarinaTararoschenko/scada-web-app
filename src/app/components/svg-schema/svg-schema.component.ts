@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { AlarmId } from '@models/scada.model';
 import { TransformerWidgetComponent } from '@components/transformer-widget/transformer-widget.component';
@@ -21,9 +21,27 @@ import { TransformerWidgetComponent } from '@components/transformer-widget/trans
     `]
 })
 export class SvgSchemaComponent {
-    alarmsMap = input.required<Map<string, Set<AlarmId>>>();
+    alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
+    devices = input.required<ReadonlySet<string>>();
 
-    public getAlarmsFor(deviceId: string): Set<AlarmId> {
-        return this.alarmsMap().get(deviceId) || new Set<AlarmId>();
+    private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
+
+    /**
+     * Devices as an array for @for iteration.
+     */
+    public devicesArray = computed(() => Array.from(this.devices()));
+
+    /**
+     * Computes X position for a device based on its index.
+     * In a real SCADA layout positions come from the schema configuration.
+     */
+    public getTransform(index: number): string {
+        const total = this.devicesArray().length;
+        const x = total > 0 ? 200 + index * (400 / Math.max(total - 1, 1)) : 200;
+        return `translate(${x}, 200)`;
+    }
+
+    public getAlarmsFor(deviceId: string): ReadonlySet<AlarmId> {
+        return this.alarmsMap().get(deviceId) ?? this.emptySet;
     }
 }

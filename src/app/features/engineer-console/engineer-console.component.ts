@@ -20,27 +20,22 @@ export class EngineerConsoleComponent {
     public alarms = this.scadaService.alarms;
     public connectionStatus = this.scadaService.connectionStatus;
     public tagsCount = this.scadaService.tagsCount;
-
-    private readonly deviceIds = ['TR_01', 'TR_02', 'TR_03'];
+    public devices = this.scadaService.devices;
 
     /**
      * Maps active alarms to their respective devices.
-     * Creates a Map where keys are device IDs (e.g., 'TR_01')
-     * and values are Sets of active alarm IDs for that device.
+     * Returns a ReadonlyMap to prevent mutation by consumers.
      */
-    public alarmsMap = computed(() => {
+    public alarmsMap = computed<ReadonlyMap<string, ReadonlySet<AlarmId>>>(() => {
         const map = new Map<string, Set<AlarmId>>();
 
-        // Initialize with empty Sets for all known devices
-        for (const id of this.deviceIds) {
+        for (const id of this.devices()) {
             map.set(id, new Set<AlarmId>());
         }
 
-        // Populate Sets with active alarms
         for (const alarm of this.alarms()) {
             if (alarm.isActive) {
-                const set = map.get(alarm.deviceId);
-                if (set) set.add(alarm.id);
+                map.get(alarm.deviceId)?.add(alarm.id);
             }
         }
         return map;

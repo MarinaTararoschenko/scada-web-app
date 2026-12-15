@@ -3,7 +3,7 @@
     <h3 class="alarm__header">🚨 Активные алармы ({{ alarms().length }})</h3>
 
     <div class="alarm__list">
-      @for (alarm of alarms(); track alarm.id + alarm.deviceId) {
+      @for (alarm of alarms(); track alarm.deviceId + '::' + alarm.id) {
         <div class="alarm__item"
           [style.border-color]="alarm.isActive ? (alarm.severity === 'critical' ? '#ff5252' : '#ffeb3b') : '#777'">
 

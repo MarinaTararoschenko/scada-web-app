@@ -9,22 +9,12 @@
 
     <line x1="50" y1="200" x2="750" y2="200" stroke="#4caf50" stroke-width="4" />
 
-    <g app-transformer-widget
-       deviceId="TR_01"
-       [activeAlarms]="getAlarmsFor('TR_01')"
-       [attr.transform]="'translate(200, 200)'">
-    </g>
-
-    <g app-transformer-widget
-       deviceId="TR_02"
-       [activeAlarms]="getAlarmsFor('TR_02')"
-       [attr.transform]="'translate(400, 200)'">
-    </g>
-
-    <g app-transformer-widget
-       deviceId="TR_03"
-       [activeAlarms]="getAlarmsFor('TR_03')"
-       [attr.transform]="'translate(600, 200)'">
-    </g>
+    @for (deviceId of devicesArray(); track deviceId; let i = $index) {
+      <g app-transformer-widget
+         [deviceId]="deviceId"
+         [activeAlarms]="getAlarmsFor(deviceId)"
+         [attr.transform]="getTransform(i)">
+      </g>
+    }
   </svg>
 </div>
