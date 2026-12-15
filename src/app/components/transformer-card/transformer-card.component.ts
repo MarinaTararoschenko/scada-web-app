@@ -15,14 +15,16 @@ export class TransformerCardComponent {
 
     // Input properties passed from the parent component
     deviceId = input.required<string>();
-    alarmsMap = input.required<Map<string, Set<AlarmId>>>();
+    alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
+
+    private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
     /**
      * Extracts the set of active alarms specifically for this device.
      * Returns an empty Set if no alarms are present for the device.
      */
-    private alarmsList = computed(() =>
-        this.alarmsMap().get(this.deviceId()) || new Set<AlarmId>()
+    private alarmsList = computed<ReadonlySet<AlarmId>>(() =>
+        this.alarmsMap().get(this.deviceId()) ?? this.emptySet
     );
 
     // Subscribing to granular tag signals for real-time values

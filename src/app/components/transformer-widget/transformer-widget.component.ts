@@ -32,7 +32,7 @@ export class TransformerWidgetComponent {
     private scadaService = inject(ScadaDataService);
 
     deviceId = input.required<string>();
-    activeAlarms = input.required<Set<AlarmId>>();
+    activeAlarms = input.required<ReadonlySet<AlarmId>>();
 
     // Fetching granular signals for this specific transformer
     ampTag = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`)());
