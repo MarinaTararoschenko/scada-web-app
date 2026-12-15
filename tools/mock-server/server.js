@@ -73,6 +73,13 @@ function getQuality() {
 wss.on('connection', (ws) => {
     console.log('🔌 Client (Angular) connected');
 
+    // Handshake: send the full tag list first (Sparkplug B NBIRTH-like behavior)
+    const tagList = [];
+    for (const devId of Object.keys(devices)) {
+        tagList.push(`${devId}_AMP`, `${devId}_VOLT`);
+    }
+    ws.send(JSON.stringify({ type: 'handshake', tags: tagList }));
+
     // Realistic high-frequency stream (100 packets per second) to test client-side throttling
     const intervalId = setInterval(() => {
         if (ws.readyState !== ws.OPEN) return;
