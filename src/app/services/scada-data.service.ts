@@ -1,25 +1,27 @@
-import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal } from '@angular/core';
+import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal, inject } from '@angular/core';
 import { Subject, merge } from 'rxjs';
 import { scan, map, distinctUntilChanged } from 'rxjs/operators';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { ScadaTag, Alarm, AlarmId, AlarmRule } from '../models/scada.model';
-import { ALARM_RULES } from '../models/alarm-rules.config';
+import { ScadaTag, Alarm, AlarmId, AlarmRule } from '@models/scada.model';
+import { ALARM_RULES } from '@models/alarm-rules.config';
+import { SCADA_TRANSPORT } from '@core/tokens/scada-transport.token';
 
 type BatchAlarmEvent =
     | { type: 'DATA'; tags: ScadaTag[] }
     | { type: 'ACK'; id: AlarmId, deviceId: string };
 
+type HandshakeMessage = { type: 'handshake'; tags: string[] };
+
 @Injectable({
     providedIn: 'root'
 })
 export class ScadaDataService implements OnDestroy {
-    private socket!: WebSocket;
-    private isDestroyed = false;
-    private reconnectTimer?: ReturnType<typeof setTimeout>;
-    private reconnectAttempts = 0;
+    private transport = inject(SCADA_TRANSPORT);
+    private zone = inject(NgZone);
 
     private tagSignals = new Map<string, WritableSignal<ScadaTag>>();
+    private stubSignals = new Map<string, Signal<ScadaTag>>();
     private pendingUpdates = new Map<string, ScadaTag>();
     private flushTimer?: ReturnType<typeof setInterval>;
 
@@ -29,27 +31,60 @@ export class ScadaDataService implements OnDestroy {
 
     public readonly connectionStatus = signal<'connected' | 'disconnected'>('disconnected');
     public readonly tagsCount = signal<number>(0);
+    public readonly devices = signal<ReadonlySet<string>>(new Set());
     public readonly alarms: Signal<Alarm[]>;
 
-    constructor(private zone: NgZone) {
+    constructor() {
         this.indexAlarmRules();
-        this.preloadSignals([
-            'TR_01_AMP', 'TR_01_VOLT',
-            'TR_02_AMP', 'TR_02_VOLT',
-            'TR_03_AMP', 'TR_03_VOLT'
-        ]);
 
         this.alarms = toSignal(this.buildAlarmsStream(), { initialValue: [] });
         this.startUiFlushLoop();
-        this.connect();
+
+        // Subscribe to transport with automatic unsubscription
+        this.transport.connectionStatus$.pipe(
+            takeUntilDestroyed()
+        ).subscribe(status => {
+            this.connectionStatus.set(status);
+            if (status === 'disconnected') this.invalidateAllTags();
+        });
+
+        this.transport.messages$.pipe(
+            takeUntilDestroyed()
+        ).subscribe(rawData => {
+            try {
+                const parsed = JSON.parse(rawData);
+                if (Array.isArray(parsed)) {
+                    const incomingTags: ScadaTag[] = parsed;
+                    if (incomingTags.length > 0) {
+                        for (const tag of incomingTags) this.pendingUpdates.set(tag.id, tag);
+                        this.rawBatchStream$.next(incomingTags);
+                    }
+                } else if (this.isHandshake(parsed)) {
+                    this.handleHandshake(parsed.tags);
+                }
+            } catch (e) { console.error('SCADA packet parsing error:', e); }
+        });
+    }
+
+    private isHandshake(msg: unknown): msg is HandshakeMessage {
+        return typeof msg === 'object' && msg !== null
+            && (msg as HandshakeMessage).type === 'handshake'
+            && Array.isArray((msg as HandshakeMessage).tags);
     }
 
     /**
-     * Initializes WritableSignals for known tags to avoid creation side-effects inside computed.
+     * Creates writable signals for all tags announced by the server in the handshake.
+     * This replaces hardcoded tag preloading.
      */
-    private preloadSignals(tagIds: string[]) {
+    private handleHandshake(tagIds: string[]) {
         for (const id of tagIds) {
-            this.tagSignals.set(id, signal<ScadaTag>({ id, value: 0, quality: 'bad', timestamp: 0 }));
+            if (!this.tagSignals.has(id)) {
+                this.tagSignals.set(id, signal<ScadaTag>({ id, value: 0, quality: 'bad', timestamp: 0 }));
+                const deviceId = this.getDeviceIdFromTag(id);
+                if (!this.devices().has(deviceId)) {
+                    this.devices.update(set => new Set(set).add(deviceId));
+                }
+            }
         }
         this.tagsCount.set(this.tagSignals.size);
     }
@@ -57,17 +92,18 @@ export class ScadaDataService implements OnDestroy {
     /**
      * Returns a read-only Signal for a specific tag.
      * Components can reactively subscribe to this signal to update their UI.
+     * For unknown tags returns a cached read-only stub (no Map mutation).
      */
     public getTagSignal(tagId: string): Signal<ScadaTag> {
         const sig = this.tagSignals.get(tagId);
-        if (!sig) {
-            // Fallback for unknown tags (creates a new signal on the fly)
-            const newSig = signal<ScadaTag>({ id: tagId, value: 0, quality: 'bad', timestamp: 0 });
-            this.tagSignals.set(tagId, newSig);
-            this.tagsCount.set(this.tagSignals.size);
-            return newSig.asReadonly();
+        if (sig) return sig.asReadonly();
+
+        let stub = this.stubSignals.get(tagId);
+        if (!stub) {
+            stub = signal<ScadaTag>({ id: tagId, value: 0, quality: 'bad', timestamp: 0 }).asReadonly();
+            this.stubSignals.set(tagId, stub);
         }
-        return sig.asReadonly();
+        return stub;
     }
 
     /**
@@ -220,48 +256,9 @@ export class ScadaDataService implements OnDestroy {
         return tagId.replace('_AMP', '').replace('_VOLT', '');
     }
 
-    /**
-     * Establishes WebSocket connection.
-     * Runs outside Angular zone to prevent global Change Detection on incoming packets.
-     * Implements exponential backoff for reconnection.
-     */
-    private connect() {
-        if (this.isDestroyed) return;
-        this.zone.runOutsideAngular(() => {
-            this.socket = new WebSocket('ws://localhost:8081');
-
-            this.socket.onopen = () => {
-                this.reconnectAttempts = 0;
-                this.zone.run(() => this.connectionStatus.set('connected'));
-            };
-
-            this.socket.onmessage = (event) => {
-                try {
-                    const incomingTags: ScadaTag[] = JSON.parse(event.data);
-                    if (incomingTags.length > 0) {
-                        for (const tag of incomingTags) this.pendingUpdates.set(tag.id, tag);
-                        this.zone.run(() => this.rawBatchStream$.next(incomingTags));
-                    }
-                } catch (e) { console.error('SCADA packet parsing error:', e); }
-            };
-
-            this.socket.onclose = () => {
-                this.zone.run(() => this.connectionStatus.set('disconnected'));
-                this.invalidateAllTags();
-                if (!this.isDestroyed) {
-                    const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
-                    this.reconnectAttempts++;
-                    this.reconnectTimer = setTimeout(() => this.connect(), delay);
-                }
-            };
-        });
-    }
-
     ngOnDestroy() {
-        this.isDestroyed = true;
-        if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+        this.transport.disconnect();
         if (this.flushTimer) clearInterval(this.flushTimer);
-        if (this.socket) this.socket.close();
         this.rawBatchStream$.complete();
         this.acknowledgeStream$.complete();
     }
