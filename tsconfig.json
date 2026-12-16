@@ -28,7 +28,10 @@
       "@models/*": ["app/models/*"],
       "@services/*": ["app/services/*"],
       "@components/*": ["app/components/*"],
-      "@pages/*": ["app/pages/*"]
+      "@pages/*": [
+        "app/pages/*"
+      ],
+      "scada-ui": ["../projects/scada-ui/src/public-api.ts"]
     }
   },
   "angularCompilerOptions": {
