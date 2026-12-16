@@ -15,14 +15,21 @@ const STATES = [
     { name: 'OVERVOLTAGE',   current: 210, voltage: 10.70 },
 ];
 
-// All transformers start in NORMAL state
-const devices = {
+// Device configuration (metadata) — analog of DB / edge node config
+const DEVICE_CONFIG = {
+    'TR_01': { displayName: 'Трансформатор Т-1' },
+    'TR_02': { displayName: 'Трансформатор Т-2' },
+    'TR_03': { displayName: 'Трансформатор Т-3' },
+};
+
+// Simulation state (runtime) — analog of values from PLC
+const deviceStates = {
     'TR_01': { stateIndex: 0 },
     'TR_02': { stateIndex: 0 },
     'TR_03': { stateIndex: 0 },
 };
 
-const deviceIds = Object.keys(devices);
+const deviceIds = Object.keys(deviceStates);
 let currentDeviceIndex = 0; // Index of the current transformer for a fault
 let currentFaultIndex = 1;  // Index of the current fault state (1 to 4)
 
@@ -35,12 +42,12 @@ function scheduleNextFault() {
     const faultState = STATES[currentFaultIndex];
 
     // Set the selected transformer to the fault state
-    devices[devId].stateIndex = currentFaultIndex;
+    deviceStates[devId].stateIndex = currentFaultIndex;
     console.log(`🚨 FAULT on ${devId}: [${faultState.name}] (current ~${faultState.current} A, voltage ~${faultState.voltage} kV)`);
 
     // Return the transformer to NORMAL state after 8 seconds
     setTimeout(() => {
-        devices[devId].stateIndex = 0;
+        deviceStates[devId].stateIndex = 0;
         console.log(`✅ ${devId} returned to [NORMAL]`);
 
         // Move to the next transformer
@@ -73,12 +80,21 @@ function getQuality() {
 wss.on('connection', (ws) => {
     console.log('🔌 Client (Angular) connected');
 
-    // Handshake: send the full tag list first (Sparkplug B NBIRTH-like behavior)
+    // Handshake: device metadata + tag-to-device mapping (analog of Sparkplug B NBIRTH)
+    const deviceList = Object.entries(DEVICE_CONFIG).map(([id, dev]) => ({
+        id,
+        displayName: dev.displayName,
+    }));
+
     const tagList = [];
-    for (const devId of Object.keys(devices)) {
-        tagList.push(`${devId}_AMP`, `${devId}_VOLT`);
+    for (const id of Object.keys(DEVICE_CONFIG)) {
+        tagList.push(
+            { id: `${id}_AMP`, deviceId: id },
+            { id: `${id}_VOLT`, deviceId: id }
+        );
     }
-    ws.send(JSON.stringify({ type: 'handshake', tags: tagList }));
+
+    ws.send(JSON.stringify({ type: 'handshake', devices: deviceList, tags: tagList }));
 
     // Realistic high-frequency stream (100 packets per second) to test client-side throttling
     const intervalId = setInterval(() => {
@@ -87,19 +103,19 @@ wss.on('connection', (ws) => {
         const now = Date.now();
         const tagsPackage = [];
 
-        for (const [devId, dev] of Object.entries(devices)) {
-            const state = STATES[dev.stateIndex];
+        for (const [devId, state] of Object.entries(deviceStates)) {
+            const stateDef = STATES[state.stateIndex];
 
             tagsPackage.push(
                 {
                     id: `${devId}_AMP`,
-                    value: jitter(state.current),
+                    value: jitter(stateDef.current),
                     quality: getQuality(),
                     timestamp: now,
                 },
                 {
                     id: `${devId}_VOLT`,
-                    value: jitter(state.voltage),
+                    value: jitter(stateDef.voltage),
                     quality: getQuality(),
                     timestamp: now,
                 }

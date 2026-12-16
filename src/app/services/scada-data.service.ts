@@ -3,7 +3,7 @@ import { Subject, merge } from 'rxjs';
 import { scan, map, distinctUntilChanged } from 'rxjs/operators';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { ScadaTag, Alarm, AlarmId, AlarmRule } from '@models/scada.model';
+import { ScadaTag, ScadaDevice, Alarm, AlarmId, AlarmRule, TagQuality } from '@models/scada.model';
 import { ALARM_RULES } from '@models/alarm-rules.config';
 import { SCADA_TRANSPORT } from '@core/tokens/scada-transport.token';
 
@@ -11,7 +11,11 @@ type BatchAlarmEvent =
     | { type: 'DATA'; tags: ScadaTag[] }
     | { type: 'ACK'; id: AlarmId, deviceId: string };
 
-type HandshakeMessage = { type: 'handshake'; tags: string[] };
+type HandshakeMessage = {
+    type: 'handshake';
+    devices: ScadaDevice[];
+    tags: { id: string; deviceId: string }[];
+};
 
 @Injectable({
     providedIn: 'root'
@@ -23,6 +27,7 @@ export class ScadaDataService implements OnDestroy {
     private tagSignals = new Map<string, WritableSignal<ScadaTag>>();
     private stubSignals = new Map<string, Signal<ScadaTag>>();
     private pendingUpdates = new Map<string, ScadaTag>();
+    private tagToDevice = new Map<string, string>();
     private flushTimer?: ReturnType<typeof setInterval>;
 
     private rawBatchStream$ = new Subject<ScadaTag[]>();
@@ -31,7 +36,7 @@ export class ScadaDataService implements OnDestroy {
 
     public readonly connectionStatus = signal<'connected' | 'disconnected'>('disconnected');
     public readonly tagsCount = signal<number>(0);
-    public readonly devices = signal<ReadonlySet<string>>(new Set());
+    public readonly devices = signal<ReadonlyMap<string, ScadaDevice>>(new Map());
     public readonly alarms: Signal<Alarm[]>;
 
     constructor() {
@@ -60,7 +65,7 @@ export class ScadaDataService implements OnDestroy {
                         this.rawBatchStream$.next(incomingTags);
                     }
                 } else if (this.isHandshake(parsed)) {
-                    this.handleHandshake(parsed.tags);
+                    this.handleHandshake(parsed);
                 }
             } catch (e) { console.error('SCADA packet parsing error:', e); }
         });
@@ -69,21 +74,31 @@ export class ScadaDataService implements OnDestroy {
     private isHandshake(msg: unknown): msg is HandshakeMessage {
         return typeof msg === 'object' && msg !== null
             && (msg as HandshakeMessage).type === 'handshake'
+            && Array.isArray((msg as HandshakeMessage).devices)
             && Array.isArray((msg as HandshakeMessage).tags);
     }
 
     /**
-     * Creates writable signals for all tags announced by the server in the handshake.
-     * This replaces hardcoded tag preloading.
+     * Creates writable signals for all tags announced by the server in the handshake,
+     * stores device metadata and tag-to-device mapping.
      */
-    private handleHandshake(tagIds: string[]) {
-        for (const id of tagIds) {
-            if (!this.tagSignals.has(id)) {
-                this.tagSignals.set(id, signal<ScadaTag>({ id, value: 0, quality: 'bad', timestamp: 0 }));
-                const deviceId = this.getDeviceIdFromTag(id);
-                if (!this.devices().has(deviceId)) {
-                    this.devices.update(set => new Set(set).add(deviceId));
-                }
+    private handleHandshake(handshake: HandshakeMessage) {
+        const devicesMap = new Map<string, ScadaDevice>();
+        for (const dev of handshake.devices) {
+            devicesMap.set(dev.id, dev);
+        }
+        this.devices.set(devicesMap);
+
+        this.tagToDevice.clear();
+        for (const tag of handshake.tags) {
+            this.tagToDevice.set(tag.id, tag.deviceId);
+            if (!this.tagSignals.has(tag.id)) {
+                this.tagSignals.set(tag.id, signal<ScadaTag>({
+                    id: tag.id,
+                    value: 0,
+                    quality: TagQuality.Bad,
+                    timestamp: 0
+                }));
             }
         }
         this.tagsCount.set(this.tagSignals.size);
@@ -100,7 +115,12 @@ export class ScadaDataService implements OnDestroy {
 
         let stub = this.stubSignals.get(tagId);
         if (!stub) {
-            stub = signal<ScadaTag>({ id: tagId, value: 0, quality: 'bad', timestamp: 0 }).asReadonly();
+            stub = signal<ScadaTag>({
+                id: tagId,
+                value: 0,
+                quality: TagQuality.Bad,
+                timestamp: 0
+            }).asReadonly();
             this.stubSignals.set(tagId, stub);
         }
         return stub;
@@ -134,7 +154,10 @@ export class ScadaDataService implements OnDestroy {
                     this.pendingUpdates.forEach((tag, id) => {
                         const existingSig = this.tagSignals.get(id);
                         if (existingSig) {
-                            existingSig.set(tag);
+                            const prev = existingSig();
+                            if (prev.value !== tag.value || prev.quality !== tag.quality) {
+                                existingSig.set(tag);
+                            }
                         } else {
                             this.tagSignals.set(id, signal(tag));
                             this.tagsCount.set(this.tagSignals.size);
@@ -155,8 +178,8 @@ export class ScadaDataService implements OnDestroy {
         this.zone.run(() => {
             this.tagSignals.forEach((sig) => {
                 const current = sig();
-                if (current.quality !== 'bad') {
-                    sig.set({ ...current, quality: 'bad' });
+                if (current.quality !== TagQuality.Bad) {
+                    sig.set({ ...current, quality: TagQuality.Bad });
                 }
             });
         });
@@ -218,7 +241,8 @@ export class ScadaDataService implements OnDestroy {
      * Returns true if the alarm state was changed.
      */
     private evaluateRule(alarms: Alarm[], rule: AlarmRule, tag: ScadaTag): boolean {
-        const idx = alarms.findIndex(a => a.id === rule.id && a.deviceId === this.getDeviceIdFromTag(tag.id));
+        const deviceId = this.tagToDevice.get(tag.id) ?? '';
+        const idx = alarms.findIndex(a => a.id === rule.id && a.deviceId === deviceId);
         const isCurrentlyActive = idx !== -1 && alarms[idx].isActive;
 
         if (!isCurrentlyActive) {
@@ -226,7 +250,7 @@ export class ScadaDataService implements OnDestroy {
                 if (idx === -1) {
                     alarms.push({
                         id: rule.id,
-                        deviceId: this.getDeviceIdFromTag(tag.id),
+                        deviceId,
                         message: rule.message,
                         severity: rule.severity,
                         isAcknowledged: false,
@@ -247,13 +271,6 @@ export class ScadaDataService implements OnDestroy {
             return true;
         }
         return false;
-    }
-
-    /**
-     * Extracts the device ID from a tag ID (e.g., 'TR_01_AMP' -> 'TR_01').
-     */
-    private getDeviceIdFromTag(tagId: string): string {
-        return tagId.replace('_AMP', '').replace('_VOLT', '');
     }
 
     ngOnDestroy() {

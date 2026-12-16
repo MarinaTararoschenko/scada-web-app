@@ -1,7 +1,26 @@
+export const AlarmSeverity = {
+    Critical: 'critical',
+    Warning: 'warning',
+} as const;
+
+export type AlarmSeverity = typeof AlarmSeverity[keyof typeof AlarmSeverity];
+
+export const TagQuality = {
+    Good: 'good',
+    Bad: 'bad',
+} as const;
+
+export type TagQuality = typeof TagQuality[keyof typeof TagQuality];
+
+export interface ScadaDevice {
+    id: string;
+    displayName: string;
+}
+
 export interface ScadaTag {
     id: string;
     value: number;
-    quality: 'good' | 'bad';
+    quality: TagQuality;
     timestamp: number;
 }
 
@@ -11,7 +30,7 @@ export interface Alarm {
     id: AlarmId;
     deviceId: string;
     message: string;
-    severity: 'critical' | 'warning';
+    severity: AlarmSeverity;
     isAcknowledged: boolean;
     isActive: boolean;
 }
@@ -20,7 +39,7 @@ export interface AlarmRule {
     id: AlarmId;
     tagId: string;
     message: string;
-    severity: 'critical' | 'warning';
+    severity: AlarmSeverity;
     triggerCondition: (tag: ScadaTag) => boolean;
     resetCondition?: (tag: ScadaTag) => boolean;
 }
