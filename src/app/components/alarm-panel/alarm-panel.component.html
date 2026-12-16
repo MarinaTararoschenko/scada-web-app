@@ -5,24 +5,30 @@
     <div class="alarm__list">
       @for (alarm of alarms(); track alarm.deviceId + '::' + alarm.id) {
         <div class="alarm__item"
-          [style.border-color]="alarm.isActive ? (alarm.severity === 'critical' ? '#ff5252' : '#ffeb3b') : '#777'">
+          [style.border-color]="alarm.isActive
+            ? (alarm.severity === AlarmSeverity.Critical ? 'var(--ws-color-status-critical)'
+            : 'var(--ws-color-status-warning)')
+            : 'var(--ws-color-status-disconnected)'">
 
           <div>
-            <span class="alarm__severity"
-              [style.color]="alarm.isActive ? (alarm.severity === 'critical' ? '#ff5252' : '#ffeb3b') : '#aaa'">
-              @if (alarm.isActive) {
-                {{ alarm.severity === 'critical' ? 'КРИТИЧЕСКАЯ' : 'ПРЕДУПРЕЖДЕНИЕ' }}
-              } @else {
-                [ПРОШЛА]
-              }
-            </span>
+            @if (alarm.isActive) {
+              <ws-status-badge
+                [status]="alarm.severity === AlarmSeverity.Critical ? 'critical' : 'warning'"
+                [label]="alarm.severity === AlarmSeverity.Critical ? 'КРИТИЧЕСКАЯ' : 'ПРЕДУПРЕЖДЕНИЕ'">
+              </ws-status-badge>
+            } @else {
+               <ws-status-badge
+                status="disconnected"
+                label="ПРОШЛА">
+              </ws-status-badge>
+            }
             — {{ alarm.message }}
           </div>
 
           @if (!alarm.isAcknowledged) {
-            <button class="ackBtn" (click)="acknowledge.emit({ id: alarm.id, deviceId: alarm.deviceId })">
-              Принять
-            </button>
+            <ws-button
+              variant="primary"
+              (click)="acknowledge.emit({ id: alarm.id, deviceId: alarm.deviceId })">Принять</ws-button>
           } @else {
             <span class="ackText">✓ Принято</span>
           }

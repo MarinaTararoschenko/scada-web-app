@@ -7,9 +7,11 @@
       <p>Частота обновления UI: до 10 кадров/сек</p>
     </div>
 
-    <div class="status"
-      [style.background]="connectionStatus() === 'connected' ? '#1b3a24' : '#3a1b1b'"
-      [style.color]="connectionStatus() === 'connected' ? '#4caf50' : '#ff5252'">
+    <div class="status" [style.background]="connectionStatus() === 'connected'
+        ? 'color-mix(in srgb, var(--ws-color-status-normal) 20%, transparent)'
+        : 'var(--ws-background-color-error-high)'" [style.color]="connectionStatus() === 'connected'
+        ? 'var(--ws-color-status-normal)'
+        : 'var(--ws-color-status-critical)'">
       {{ connectionStatus() === 'connected' ? '🟢 Сервер на связи' : '🔴 Нет связи с сервером' }}
     </div>
   </div>
@@ -22,8 +24,12 @@
 
   <!-- Transformer cards -->
   <div class="wrapper">
-    @for (deviceId of devices(); track deviceId) {
-      <app-transformer-card [deviceId]="deviceId" [alarmsMap]="alarmsMap()"></app-transformer-card>
+    @for (device of deviceList(); track device.id) {
+      <app-transformer-card
+        [deviceId]="device.id"
+        [title]="device.displayName"
+        [alarmsMap]="alarmsMap()">
+      </app-transformer-card>
     }
   </div>
 

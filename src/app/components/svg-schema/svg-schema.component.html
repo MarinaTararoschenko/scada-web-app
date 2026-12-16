@@ -1,18 +1,23 @@
 <div class="schema-container">
   <h3>Мнемосхема подстанции</h3>
   <svg viewBox="0 0 800 350" width="100%" height="350" xmlns="http://www.w3.org/2000/svg">
-    <line x1="50" y1="50" x2="50" y2="250" stroke="#777" stroke-width="6" />
-    <text x="20" y="160" fill="#777" transform="rotate(-90 20,160)">Шина 10кВ</text>
+    <g ws-bus
+       [x1]="50" [y1]="50" [x2]="50" [y2]="250"
+       label="Шина 10кВ" [labelX]="20" [labelY]="160" labelTransform="rotate(-90 20,160)">
+    </g>
 
-    <line x1="750" y1="50" x2="750" y2="250" stroke="#777" stroke-width="6" />
-    <text x="760" y="160" fill="#777" transform="rotate(90 760,160)">Шина 0.4кВ</text>
+    <g ws-bus
+       [x1]="750" [y1]="50" [x2]="750" [y2]="250"
+       label="Шина 0.4кВ" [labelX]="760" [labelY]="160" labelTransform="rotate(90 760,160)">
+    </g>
 
-    <line x1="50" y1="200" x2="750" y2="200" stroke="#4caf50" stroke-width="4" />
+    <g ws-line [x1]="50" [y1]="200" [x2]="750" [y2]="200" status="normal"></g>
 
-    @for (deviceId of devicesArray(); track deviceId; let i = $index) {
-      <g app-transformer-widget
-         [deviceId]="deviceId"
-         [activeAlarms]="getAlarmsFor(deviceId)"
+    @for (device of devicesArray(); track device.id; let i = $index) {
+      <g app-transformer-widget-container
+         [deviceId]="device.id"
+         [title]="device.displayName"
+         [activeAlarms]="getAlarmsFor(device.id)"
          [attr.transform]="getTransform(i)">
       </g>
     }

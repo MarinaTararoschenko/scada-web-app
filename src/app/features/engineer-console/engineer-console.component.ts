@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { ScadaDataService } from '@services/scada-data.service';
-import { AlarmId } from '@models/scada.model';
+import { AlarmId, ScadaDevice } from '@models/scada.model';
 import { SvgSchemaComponent } from '@components/svg-schema/svg-schema.component';
 import { TransformerCardComponent } from '@components/transformer-card/transformer-card.component';
 import { AlarmPanelComponent } from '@components/alarm-panel/alarm-panel.component';
@@ -23,14 +23,19 @@ export class EngineerConsoleComponent {
     public devices = this.scadaService.devices;
 
     /**
+     * Devices as an array for @for iteration.
+     */
+    public deviceList = computed<ScadaDevice[]>(() => Array.from(this.devices().values()));
+
+    /**
      * Maps active alarms to their respective devices.
      * Returns a ReadonlyMap to prevent mutation by consumers.
      */
     public alarmsMap = computed<ReadonlyMap<string, ReadonlySet<AlarmId>>>(() => {
         const map = new Map<string, Set<AlarmId>>();
 
-        for (const id of this.devices()) {
-            map.set(id, new Set<AlarmId>());
+        for (const device of this.deviceList()) {
+            map.set(device.id, new Set<AlarmId>());
         }
 
         for (const alarm of this.alarms()) {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { MetricCardComponent, ScadaStatus } from 'scada-ui';
 
 import { ScadaDataService } from '@services/scada-data.service';
 import { AlarmId } from '@models/scada.model';
@@ -7,52 +8,63 @@ import { AlarmId } from '@models/scada.model';
     selector: 'app-transformer-card',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './transformer-card.component.html',
-    styleUrls: ['./transformer-card.component.scss']
+    imports: [MetricCardComponent],
+    template: `
+        <ws-metric-card
+          [title]="title()"
+          [amp]="ampValue()"
+          [volt]="voltValue()"
+          [ampStatus]="ampStatus()"
+          [voltStatus]="voltStatus()"
+          [alarmLabel]="alarmLabel()"
+          [alarmStatus]="alarmStatus()">
+        </ws-metric-card>
+    `
 })
 export class TransformerCardComponent {
     private scadaService = inject(ScadaDataService);
 
-    // Input properties passed from the parent component
     deviceId = input.required<string>();
+    title = input.required<string>();
     alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
 
     private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
-    /**
-     * Extracts the set of active alarms specifically for this device.
-     * Returns an empty Set if no alarms are present for the device.
-     */
     private alarmsList = computed<ReadonlySet<AlarmId>>(() =>
         this.alarmsMap().get(this.deviceId()) ?? this.emptySet
     );
 
-    // Subscribing to granular tag signals for real-time values
     ampValue = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`)().value);
     voltValue = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_VOLT`)().value);
 
-    // Evaluating specific fault conditions based on active alarms
     hasShortCircuit = computed(() => this.alarmsList().has('sc'));
     hasOverload = computed(() => this.alarmsList().has('overload'));
     hasOvervoltage = computed(() => this.alarmsList().has('overvoltage'));
     hasUndervoltage = computed(() => this.alarmsList().has('undervoltage'));
 
-    // Dynamic styling based on severity (ISA-101 principles)
-    cardBorder = computed(() => {
-        if (this.hasShortCircuit() || this.hasOvervoltage()) return '2px solid #ff5252'; // Critical
-        if (this.hasOverload() || this.hasUndervoltage()) return '2px solid #ffeb3b';      // Warning
-        return '1px solid #333';                                                          // Normal
+    ampStatus = computed<ScadaStatus>(() => {
+        if (this.hasShortCircuit()) return 'critical';
+        if (this.hasOverload()) return 'warning';
+        return 'normal';
     });
 
-    ampColor = computed(() => {
-        if (this.hasShortCircuit()) return '#ff5252';
-        if (this.hasOverload()) return '#ffeb3b';
-        return '#00bcd4';
+    voltStatus = computed<ScadaStatus>(() => {
+        if (this.hasShortCircuit() || this.hasOvervoltage()) return 'critical';
+        if (this.hasUndervoltage()) return 'warning';
+        return 'normal';
     });
 
-    voltColor = computed(() => {
-        if (this.hasShortCircuit() || this.hasOvervoltage()) return '#ff5252';
-        if (this.hasUndervoltage()) return '#ffeb3b';
-        return '#4caf50';
+    alarmLabel = computed<string | undefined>(() => {
+        if (this.hasShortCircuit()) return '🔴 КЗ';
+        if (this.hasOverload()) return '⚠️ ПЕРЕГРУЗ';
+        if (this.hasOvervoltage()) return '🔴 ПЕРЕНАПРЯЖЕНИЕ';
+        if (this.hasUndervoltage()) return '⚠️ НЕДОНАПРЯЖЕНИЕ';
+        return undefined;
+    });
+
+    alarmStatus = computed<ScadaStatus | undefined>(() => {
+        if (this.hasShortCircuit() || this.hasOvervoltage()) return 'critical';
+        if (this.hasOverload() || this.hasUndervoltage()) return 'warning';
+        return undefined;
     });
 }

@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { AlarmId } from '@models/scada.model';
-import { TransformerWidgetComponent } from '@components/transformer-widget/transformer-widget.component';
+import { AlarmId, ScadaDevice } from '@models/scada.model';
+import { TransformerWidgetContainerComponent } from '@components/transformer-widget-container/transformer-widget-container.component';
+import { BusComponent, LineComponent } from 'scada-ui';
 
 @Component({
     selector: 'app-svg-schema',
     standalone: true,
-    imports: [TransformerWidgetComponent],
+    imports: [TransformerWidgetContainerComponent, BusComponent, LineComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './svg-schema.component.html',
     styles: [`
@@ -22,14 +23,14 @@ import { TransformerWidgetComponent } from '@components/transformer-widget/trans
 })
 export class SvgSchemaComponent {
     alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
-    devices = input.required<ReadonlySet<string>>();
+    devices = input.required<ReadonlyMap<string, ScadaDevice>>();
 
     private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
     /**
      * Devices as an array for @for iteration.
      */
-    public devicesArray = computed(() => Array.from(this.devices()));
+    public devicesArray = computed(() => Array.from(this.devices().values()));
 
     /**
      * Computes X position for a device based on its index.
