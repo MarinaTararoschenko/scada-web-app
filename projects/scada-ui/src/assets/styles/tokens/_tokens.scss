@@ -1,0 +1,29 @@
+:root {
+  /* Text */
+  --ws-text-color-neutral-default: #777;
+  --ws-text-color-neutral-contrast: #fff;
+  --ws-text-color-neutral-low: #e0e0e0;
+  --ws-text-color-neutral-soft: #aaa;
+  --ws-text-color-error-default: #ff5252;
+  --ws-text-color-warning-default: #ffeb3b;
+  --ws-text-color-brand-default: #00bcd4;
+
+  /* Background */
+  --ws-background-color-neutral-default: #121212;
+  --ws-background-color-neutral-soft: #1e1e1e;
+  --ws-background-color-neutral-softest: #333;
+  --ws-background-color-neutral-hover: #1e293b;
+  --ws-background-color-error-high: #2a1a1a;
+
+  /* Border */
+  --ws-border-color-neutral-default: #777;
+  --ws-border-color-neutral-soft: #333;
+  --ws-border-color-neutral-softest: #555;
+  --ws-border-color-error-default: #ff5252;
+
+  /* Status colors (ISA-101) */
+  --ws-color-status-normal: #4caf50;
+  --ws-color-status-warning: #ffeb3b;
+  --ws-color-status-critical: #ff5252;
+  --ws-color-status-disconnected: #777777;
+}
