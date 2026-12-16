@@ -1,0 +1,79 @@
+.metricCard {
+  background: var(--ws-background-color-neutral-soft);
+  padding: 15px;
+  border-radius: 8px;
+  width: 250px;
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+
+  &__title {
+    margin-top: 0;
+    color: var(--ws-text-color-neutral-soft);
+    text-align: center;
+    margin-bottom: 15px;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  &__label {
+    color: var(--ws-text-color-neutral-soft);
+    font-size: 14px;
+  }
+
+  &__value {
+    font-size: 24px;
+    font-weight: bold;
+
+    &--normal {
+      color: var(--ws-color-status-normal);
+    }
+
+    &--warning {
+      color: var(--ws-color-status-warning);
+    }
+
+    &--critical {
+      color: var(--ws-color-status-critical);
+    }
+
+    &--disconnected {
+      color: var(--ws-color-status-disconnected);
+    }
+  }
+
+  &__unit {
+    font-size: 14px;
+  }
+
+  &__alarm {
+    margin-top: auto;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+
+    &--normal {
+      color: var(--ws-color-status-normal);
+    }
+
+    &--warning {
+      color: var(--ws-color-status-warning);
+    }
+
+    &--critical {
+      color: var(--ws-color-status-critical);
+    }
+
+    &--disconnected {
+      color: var(--ws-color-status-disconnected);
+    }
+  }
+}

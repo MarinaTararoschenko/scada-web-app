@@ -1,0 +1,29 @@
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &--normal {
+    color: var(--ws-color-status-normal);
+    background: color-mix(in srgb, var(--ws-color-status-normal) 15%, transparent);
+  }
+
+  &--warning {
+    color: var(--ws-color-status-warning);
+    background: color-mix(in srgb, var(--ws-color-status-warning) 15%, transparent);
+  }
+
+  &--critical {
+    color: var(--ws-color-status-critical);
+    background: color-mix(in srgb, var(--ws-color-status-critical) 15%, transparent);
+  }
+
+  &--disconnected {
+    color: var(--ws-color-status-disconnected);
+    background: color-mix(in srgb, var(--ws-color-status-disconnected) 15%, transparent);
+  }
+}
