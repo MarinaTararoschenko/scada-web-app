@@ -40,3 +40,14 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# scada-ui
+projects/scada-ui/node_modules/
+
+*storybook.log
+storybook-static
+
+# Nx
+.nx/cache
+.nx/workspace-data
+

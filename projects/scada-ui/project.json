@@ -1,0 +1,61 @@
+{
+  "name": "scada-ui",
+  "sourceRoot": "projects/scada-ui/src",
+  "prefix": "ws",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "ng-packagr -p projects/scada-ui/ng-package.json",
+          "rm -rf dist/scada-ui/node_modules",
+          "mkdir -p dist/scada-ui/assets",
+          "cp -r projects/scada-ui/src/assets/fonts dist/scada-ui/assets/fonts",
+          "npx sass projects/scada-ui/src/assets/styles/tokens/_tokens.scss dist/scada-ui/styles.css --style=compressed",
+          "cp projects/scada-ui/package.json dist/scada-ui/"
+        ],
+        "parallel": false
+      },
+      "outputs": ["{workspaceRoot}/dist/scada-ui"]
+    },
+    "storybook": {
+      "executor": "@storybook/angular:start-storybook",
+      "options": {
+        "configDir": "projects/scada-ui/.storybook",
+        "browserTarget": "scada-ui:storybook-build",
+        "port": 4400,
+        "compodoc": false
+      }
+    },
+    "build-storybook": {
+      "executor": "@storybook/angular:build-storybook",
+      "options": {
+        "configDir": "projects/scada-ui/.storybook",
+        "browserTarget": "scada-ui:storybook-build",
+        "outputDir": "dist/storybook/scada-ui",
+        "compodoc": false
+      }
+    },
+    "storybook-build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/scada-ui-storybook-host",
+        "index": "projects/scada-ui/src/storybook-host.html",
+        "main": "projects/scada-ui/src/storybook-main.ts",
+        "tsConfig": "projects/scada-ui/tsconfig.storybook.json",
+        "styles": [
+          "projects/scada-ui/src/assets/styles/tokens/_tokens.scss",
+          "projects/scada-ui/src/assets/fonts/fonts.css"
+        ],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "projects/scada-ui/src/assets/fonts",
+            "output": "assets/fonts"
+          }
+        ]
+      }
+    }
+  }
+}

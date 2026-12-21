@@ -101,38 +101,5 @@
         }
       }
     },
-    "scada-ui": {
-      "projectType": "library",
-      "root": "projects/scada-ui",
-      "sourceRoot": "projects/scada-ui/src",
-      "prefix": "ws",
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-angular:ng-packagr",
-          "options": {
-            "project": "projects/scada-ui/ng-package.json"
-          },
-          "configurations": {
-            "production": {
-              "tsConfig": "projects/scada-ui/tsconfig.lib.prod.json"
-            },
-            "development": {
-              "tsConfig": "projects/scada-ui/tsconfig.lib.json"
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "tsConfig": "projects/scada-ui/tsconfig.spec.json",
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ]
-          }
-        }
-      }
-    }
   }
 }
