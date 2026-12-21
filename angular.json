@@ -32,10 +32,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/scada-ui/src/assets/fonts",
+                "output": "assets/fonts"
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              "projects/scada-ui/src/assets/fonts/fonts.css"
             ],
             "scripts": []
           },
@@ -91,10 +97,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/scada-ui/src/assets/fonts",
+                "output": "assets/fonts"
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              "projects/scada-ui/src/assets/fonts/fonts.css"
             ],
             "scripts": []
           }

@@ -3,6 +3,5 @@
   "dest": "../../dist/scada-ui",
   "lib": {
     "entryFile": "src/public-api.ts"
-  },
-  "assets": ["src/assets/styles/tokens"]
+  }
 }

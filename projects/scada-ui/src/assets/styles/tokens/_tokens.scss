@@ -1,29 +1,67 @@
 :root {
-  /* Text */
-  --ws-text-color-neutral-default: #777;
-  --ws-text-color-neutral-contrast: #fff;
-  --ws-text-color-neutral-low: #e0e0e0;
-  --ws-text-color-neutral-soft: #aaa;
-  --ws-text-color-error-default: #ff5252;
-  --ws-text-color-warning-default: #ffeb3b;
-  --ws-text-color-brand-default: #00bcd4;
+  /* === Base Palette === */
+  --ws-palette-neutral-950: #0b0e14;
+  --ws-palette-neutral-900: #11151c;
+  --ws-palette-neutral-850: #181d27;
+  --ws-palette-neutral-800: #222936;
+  --ws-palette-neutral-700: #333d4f;
+  --ws-palette-neutral-600: #4b5563;
+  --ws-palette-neutral-500: #6b7280;
+  --ws-palette-neutral-400: #9ca3af;
+  --ws-palette-neutral-200: #e5e7eb;
+  --ws-palette-neutral-50: #f9fafb;
 
-  /* Background */
-  --ws-background-color-neutral-default: #121212;
-  --ws-background-color-neutral-soft: #1e1e1e;
-  --ws-background-color-neutral-softest: #333;
-  --ws-background-color-neutral-hover: #1e293b;
-  --ws-background-color-error-high: #2a1a1a;
+  /* === Text === */
+  --ws-text-color-neutral-softest: var(--ws-palette-neutral-600);
+  --ws-text-color-neutral-soft: var(--ws-palette-neutral-500);
+  --ws-text-color-neutral-default: var(--ws-palette-neutral-400);
+  --ws-text-color-neutral-high: var(--ws-palette-neutral-200);
+  --ws-text-color-neutral-contrast: var(--ws-palette-neutral-50);
 
-  /* Border */
-  --ws-border-color-neutral-default: #777;
-  --ws-border-color-neutral-soft: #333;
-  --ws-border-color-neutral-softest: #555;
-  --ws-border-color-error-default: #ff5252;
+  --ws-text-color-error-default: #f87171;
+  --ws-text-color-warning-default: #fbbf24;
+  --ws-text-color-success-default: #34d399;
+  --ws-text-color-brand-default: #22d3ee;
 
-  /* Status colors (ISA-101) */
-  --ws-color-status-normal: #4caf50;
-  --ws-color-status-warning: #ffeb3b;
-  --ws-color-status-critical: #ff5252;
-  --ws-color-status-disconnected: #777777;
+  /* === Background === */
+  --ws-background-color-neutral-default: var(--ws-palette-neutral-900);
+  --ws-background-color-neutral-soft: var(--ws-palette-neutral-850);
+  --ws-background-color-neutral-softest: var(--ws-palette-neutral-800);
+  --ws-background-color-neutral-hover: #2a3344;
+
+  --ws-background-color-error-high: rgba(248, 113, 113, 0.14);
+  --ws-background-color-warning-high: rgba(251, 191, 36, 0.12);
+  --ws-background-color-success-high: rgba(52, 211, 153, 0.12);
+
+  /* === Border === */
+  --ws-border-color-neutral-softest: var(--ws-palette-neutral-800);
+  --ws-border-color-neutral-soft: var(--ws-palette-neutral-700);
+  --ws-border-color-neutral-default: var(--ws-palette-neutral-600);
+  --ws-border-color-neutral-high: var(--ws-palette-neutral-400);
+
+  --ws-border-color-error-default: #f87171;
+  --ws-border-color-warning-default: #fbbf24;
+
+  /* === Status colors (ISA-101) === */
+  --ws-color-status-normal: var(--ws-palette-neutral-400);
+  --ws-color-status-healthy: #34d399;
+  --ws-color-status-warning: #fbbf24;
+  --ws-color-status-critical: #f87171;
+  --ws-color-status-disconnected: var(--ws-palette-neutral-500);
+  --ws-color-status-off: var(--ws-palette-neutral-600);
+
+  /* === Font base === */
+  --ws-font-family-base: 'Roboto', sans-serif;
+  --ws-font-size-xs: 12px;
+  --ws-font-size-sm: 14px;
+  --ws-font-size-xl: 20px;
+  --ws-font-size-xxl: 24px;
+  --ws-line-height-normal: 125%;
+  --ws-line-height-tight: 112%;
+
+  /* === Typography === */
+  --ws-font-text-sm: var(--ws-font-size-xs)/var(--ws-line-height-normal) var(--ws-font-family-base);
+  --ws-font-text-base: var(--ws-font-size-sm)/var(--ws-line-height-normal) var(--ws-font-family-base);
+  --ws-font-title-sm: var(--ws-font-size-xl)/var(--ws-line-height-tight) var(--ws-font-family-base);
+  --ws-font-title-md: var(--ws-font-size-xxl)/var(--ws-line-height-tight) var(--ws-font-family-base);
 }
