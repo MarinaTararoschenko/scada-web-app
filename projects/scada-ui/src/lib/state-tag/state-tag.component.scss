@@ -1,0 +1,16 @@
+.statusTag {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font: var(--ws-font-text-base);
+  font-weight: 700;
+
+  &--connected {
+    color: var(--ws-text-color-success-default);
+    background: var(--ws-background-color-success-high);
+  }
+
+  &--disconnected {
+    color: var(--ws-text-color-error-default);
+    background: var(--ws-background-color-error-high);
+  }
+}

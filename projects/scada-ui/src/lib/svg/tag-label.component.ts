@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ScadaStatus } from '../models/status';
+import { statusColor } from '../utils/status.utils';
 
 @Component({
     selector: 'g[ws-tag-label]',
@@ -10,8 +11,10 @@ import { ScadaStatus } from '../models/status';
           [attr.x]="x()"
           [attr.y]="y()"
           [style.fill]="color()"
-          [attr.text-anchor]="anchor()"
-          font-size="14">{{ text() }}</svg:text>
+          [style.fontFamily]="'var(--ws-font-family-base)'"
+          [style.fontSize]="'var(--ws-font-size-sm)'"
+          [style.fontWeight]="'bold'"
+          [attr.text-anchor]="anchor()">{{ text() }}</svg:text>
     `
 })
 export class TagLabelComponent {
@@ -23,15 +26,5 @@ export class TagLabelComponent {
     anchor = input<'start' | 'middle' | 'end'>('middle');
 
     text = computed(() => this.label() ? `${this.label()}: ${this.value()}` : this.value());
-
-    color = computed(() => {
-        const s = this.status();
-        if (!s) return 'var(--ws-text-color-neutral-soft)';
-        switch (s) {
-            case 'critical': return 'var(--ws-color-status-critical)';
-            case 'warning': return 'var(--ws-color-status-warning)';
-            case 'disconnected': return 'var(--ws-color-status-disconnected)';
-            default: return 'var(--ws-color-status-normal)';
-        }
-    });
+    color = computed(() => statusColor(this.status()));
 }

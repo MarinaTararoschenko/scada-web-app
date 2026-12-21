@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ScadaStatus } from '../models/status';
 
 @Component({
     selector: 'g[ws-bus]',
@@ -10,14 +11,14 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           [attr.y1]="y1()"
           [attr.x2]="x2()"
           [attr.y2]="y2()"
-          style="stroke: var(--ws-border-color-neutral-softest)"
+          [attr.stroke]="color()"
           stroke-width="6" />
         @if (label()) {
           <svg:text
             [attr.x]="labelX()"
             [attr.y]="labelY()"
             [attr.transform]="labelTransform()"
-            style="fill: var(--ws-border-color-neutral-softest)"
+            [attr.fill]="color()"
             font-size="14">{{ label() }}</svg:text>
         }
     `
@@ -31,4 +32,11 @@ export class BusComponent {
     labelX = input<number>(0);
     labelY = input<number>(0);
     labelTransform = input<string>('');
+    status = input<ScadaStatus>('normal');
+
+    color = computed(() =>
+        this.status() === 'disconnected'
+            ? 'var(--ws-color-status-disconnected)'
+            : 'var(--ws-color-status-normal)'
+    );
 }

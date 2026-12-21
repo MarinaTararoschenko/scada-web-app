@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ScadaStatus } from '../models/status';
+import { statusColor } from '../utils/status.utils';
 
 @Component({
     selector: 'g[ws-line]',
@@ -22,12 +23,5 @@ export class LineComponent {
     y2 = input<number>(0);
     status = input<ScadaStatus>('normal');
 
-    color = computed(() => {
-        switch (this.status()) {
-            case 'critical': return 'var(--ws-color-status-critical)';
-            case 'warning': return 'var(--ws-color-status-warning)';
-            case 'disconnected': return 'var(--ws-color-status-disconnected)';
-            default: return 'var(--ws-color-status-normal)';
-        }
-    });
+    color = computed(() => statusColor(this.status()));
 }

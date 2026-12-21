@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type ButtonVariant = 'primary' | 'danger';
+export type ButtonVariant = 'primary';
 
 @Component({
     selector: 'ws-button',

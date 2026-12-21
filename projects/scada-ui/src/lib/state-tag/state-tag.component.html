@@ -1,0 +1,3 @@
+<div class="statusTag" [class]="'statusTag--' + state()">
+  {{ label() ? label() : (state() === 'connected' ? '🟢 Connected' : '🔴 Disconnected') }}
+</div>

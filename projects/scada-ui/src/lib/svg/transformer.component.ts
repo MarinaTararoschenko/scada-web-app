@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { ScadaStatus } from '../models/status';
+import { statusColor } from '../utils/status.utils';
 
 @Component({
     selector: 'g[ws-transformer]',
@@ -10,7 +11,20 @@ import { ScadaStatus } from '../models/status';
                     [style.stroke]="color()" stroke-width="4" />
         <svg:circle [attr.cx]="cx()" [attr.cy]="cy() - r() - gap()" [attr.r]="r()" fill="none"
                     [style.stroke]="color()" stroke-width="4" />
-    `
+        <svg:rect
+            class="hitbox"
+            [attr.x]="hitboxX()"
+            [attr.y]="hitboxY()"
+            [attr.width]="hitboxWidth()"
+            [attr.height]="hitboxHeight()"
+            style="fill: transparent; cursor: pointer;"
+            (click)="select.emit()" />
+    `,
+    styles: [`
+        :host:hover circle {
+            filter: brightness(1.4);
+        }
+    `]
 })
 export class TransformerComponent {
     cx = input<number>(0);
@@ -18,13 +32,12 @@ export class TransformerComponent {
     r = input<number>(25);
     gap = input<number>(16);
     status = input<ScadaStatus>('normal');
+    select = output<void>();
 
-    color = computed(() => {
-        switch (this.status()) {
-            case 'critical': return 'var(--ws-color-status-critical)';
-            case 'warning': return 'var(--ws-color-status-warning)';
-            case 'disconnected': return 'var(--ws-color-status-disconnected)';
-            default: return 'var(--ws-color-status-normal)';
-        }
-    });
+    color = computed(() => statusColor(this.status()));
+
+    hitboxWidth = computed(() => this.r() * 2);
+    hitboxHeight = computed(() => this.gap() + this.r() * 3);
+    hitboxX = computed(() => this.cx() - this.r());
+    hitboxY = computed(() => this.cy() - this.gap() - this.r() * 2);
 }

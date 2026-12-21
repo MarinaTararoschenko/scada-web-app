@@ -6,3 +6,10 @@ export const ScadaStatus = {
 } as const;
 
 export type ScadaStatus = typeof ScadaStatus[keyof typeof ScadaStatus];
+
+export const ScadaState = {
+    Connected: 'connected',
+    Disconnected: 'disconnected',
+}
+
+export type ScadaState = typeof ScadaState[keyof typeof ScadaState];

@@ -5,7 +5,7 @@
   padding: 6px 14px;
   border-radius: 4px;
   border: 1px solid transparent;
-  font-size: 14px;
+  font: var(--ws-font-text-base);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s;
@@ -16,8 +16,8 @@
   }
 
   &--primary {
+    color: var(--ws-text-color-neutral-high);
     background: var(--ws-background-color-neutral-soft);
-    color: var(--ws-text-color-neutral-contrast);
     border-color: var(--ws-border-color-neutral-softest);
 
     &:hover:not(:disabled) {
