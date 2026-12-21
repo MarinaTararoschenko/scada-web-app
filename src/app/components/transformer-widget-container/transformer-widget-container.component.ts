@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ScadaStatus, TransformerWidgetComponent } from 'scada-ui';
 
 import { ScadaDataService } from '@services/scada-data.service';
-import { AlarmId, TagQuality } from '@models/scada.model';
+import { AlarmId } from '@models/scada.model';
+import { ampStatus, transformerStatus, voltStatus } from '@core/utils/scada-status.utils';
 
 @Component({
     selector: 'g[app-transformer-widget-container]',
@@ -18,7 +19,10 @@ import { AlarmId, TagQuality } from '@models/scada.model';
             [voltStatus]="voltStatus()"
             [breakerState]="breakerState()"
             [breakerStatus]="breakerStatus()"
-            [transformerStatus]="transformerStatus()">
+            [transformerStatus]="transformerStatus()"
+            [outgoingLineStatus]="outgoingLineStatus()"
+            (selectBreaker)="selectBreaker.emit()"
+            (selectTransformer)="selectTransformer.emit()">
         </svg:g>
     `
 })
@@ -28,6 +32,8 @@ export class TransformerWidgetContainerComponent {
     deviceId = input.required<string>();
     title = input<string>();
     activeAlarms = input.required<ReadonlySet<AlarmId>>();
+    selectBreaker = output<void>();
+    selectTransformer = output<void>();
 
     private ampTag = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`)());
     private voltTag = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_VOLT`)());
@@ -35,32 +41,17 @@ export class TransformerWidgetContainerComponent {
     ampValue = computed(() => this.ampTag().value);
     voltValue = computed(() => this.voltTag().value);
 
-    private isDataValid = computed(() =>
-        this.ampTag().quality === TagQuality.Good && this.voltTag().quality === TagQuality.Good
-    );
-
+    private isConnected = computed(() => this.scadaService.connectionStatus() === 'connected');
     private isShortCircuit = computed(() => this.activeAlarms().has('sc'));
-    private isOverload = computed(() => this.activeAlarms().has('overload'));
-    private isUndervoltage = computed(() => this.activeAlarms().has('undervoltage'));
-    private isOvervoltage = computed(() => this.activeAlarms().has('overvoltage'));
 
-    ampStatus = computed<ScadaStatus>(() => {
-        if (!this.isDataValid()) return 'disconnected';
-        if (this.isShortCircuit()) return 'critical';
-        if (this.isOverload()) return 'warning';
-        return 'normal';
-    });
-
-    voltStatus = computed<ScadaStatus>(() => {
-        if (!this.isDataValid()) return 'disconnected';
-        if (this.isShortCircuit() || this.isOvervoltage()) return 'critical';
-        if (this.isUndervoltage()) return 'warning';
-        return 'normal';
-    });
+    ampStatus = computed<ScadaStatus>(() => ampStatus(this.activeAlarms(), this.isConnected()));
+    voltStatus = computed<ScadaStatus>(() => voltStatus(this.activeAlarms(), this.isConnected()));
+    transformerStatus = computed<ScadaStatus>(() => transformerStatus(this.activeAlarms(), this.isConnected()));
 
     breakerState = computed<'open' | 'closed'>(() => this.isShortCircuit() ? 'open' : 'closed');
-
     breakerStatus = computed<ScadaStatus>(() => this.isShortCircuit() ? 'critical' : 'normal');
 
-    transformerStatus = computed<ScadaStatus>(() => this.voltStatus());
+    outgoingLineStatus = computed<ScadaStatus>(() =>
+        this.breakerState() === 'open' ? 'disconnected' : this.transformerStatus()
+    );
 }

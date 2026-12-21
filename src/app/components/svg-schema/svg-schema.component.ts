@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { AlarmId, ScadaDevice } from '@models/scada.model';
 import { TransformerWidgetContainerComponent } from '@components/transformer-widget-container/transformer-widget-container.component';
-import { BusComponent, LineComponent } from 'scada-ui';
+import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
 
 @Component({
     selector: 'app-svg-schema',
@@ -11,19 +11,20 @@ import { BusComponent, LineComponent } from 'scada-ui';
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './svg-schema.component.html',
     styles: [`
-        .schema-container {
-            background: var(--ws-background-color-neutral-soft);
-            padding: 20px;
-            border-radius: 8px;
-            border: 1px solid var(--ws-border-color-neutral-softest);
-            margin-top: 20px;
+        :host {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            row-gap: 40px;
         }
-        h3 { color: var(--ws-text-color-neutral-soft); margin-top: 0; }
+        h3 { color: var(--ws-text-color-neutral-default); margin: 0; }
     `]
 })
 export class SvgSchemaComponent {
     alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
     devices = input.required<ReadonlyMap<string, ScadaDevice>>();
+    selectTransformerBreaker = output<string>();
+    selectTransformer = output<string>();
 
     private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
@@ -45,4 +46,10 @@ export class SvgSchemaComponent {
     public getAlarmsFor(deviceId: string): ReadonlySet<AlarmId> {
         return this.alarmsMap().get(deviceId) ?? this.emptySet;
     }
+
+    bus04Status = computed<ScadaStatus>(() => {
+        const devices = this.devicesArray();
+        if (devices.length === 0) return 'normal';
+        return devices.every(d => this.getAlarmsFor(d.id).has('sc')) ? 'disconnected' : 'normal';
+    });
 }

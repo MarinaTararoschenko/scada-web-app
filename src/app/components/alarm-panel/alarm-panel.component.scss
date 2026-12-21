@@ -1,14 +1,11 @@
-.alarm {
-  &__container {
-    margin-top: 20px;
-    background: var(--ws-background-color-error-high);
-    border: 1px solid var(--ws-border-color-error-default);
-    border-radius: 8px;
-    padding: 15px;
-  }
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: content;
+}
 
+.alarmPanel {
   &__header {
-    color: var(--ws-text-color-error-default);
     margin-top: 0;
   }
 
@@ -23,12 +20,20 @@
     justify-content: space-between;
     align-items: center;
     padding: 10px;
-    background: var(--ws-background-color-neutral-soft);
+    background: var(--ws-background-color-neutral-softest);
     border-left: 4px solid;
+
+    &.critical {
+      border-color: var(--ws-border-color-error-default);
+    }
+
+    &.warning {
+      border-color: var(--ws-border-color-warning-default);
+    }
   }
 }
 
 .ackText {
-  color: var(--ws-text-color-neutral-soft);
-  font-size: 14px;
+  font: var(--ws-font-text-base);
+  color: var(--ws-text-color-neutral-high);
 }

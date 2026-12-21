@@ -1,25 +1,30 @@
-<div class="schema-container">
-  <h3>Мнемосхема подстанции</h3>
-  <svg viewBox="0 0 800 350" width="100%" height="350" xmlns="http://www.w3.org/2000/svg">
-    <g ws-bus
-       [x1]="50" [y1]="50" [x2]="50" [y2]="250"
-       label="Шина 10кВ" [labelX]="20" [labelY]="160" labelTransform="rotate(-90 20,160)">
+<h3>Мнемосхема подстанции</h3>
+
+<svg viewBox="0 -40 800 350" width="100%" height="300" xmlns="http://www.w3.org/2000/svg">
+  <g ws-bus
+     [x1]="50" [y1]="-30" [x2]="50" [y2]="100"
+     label="Шина 10 кВ" [labelX]="20" [labelY]="50" labelTransform="rotate(-90 25,50)">
+  </g>
+
+  <g ws-bus
+     [x1]="750" [y1]="90" [x2]="750" [y2]="220"
+     label="Шина 0.4 кВ" [labelX]="760" [labelY]="120" labelTransform="rotate(90 775,120)"
+     [status]="bus04Status()">
+  </g>
+
+  <g ws-line [x1]="53" [y1]="-17" [x2]="620" [y2]="-17" status="normal"></g>
+
+  <g ws-line [x1]="180" [y1]="202" [x2]="747" [y2]="202" status="normal"></g>
+
+  @for (device of devicesArray(); track device.id; let i = $index) {
+    <g app-transformer-widget-container
+       [deviceId]="device.id"
+       [title]="device.displayName"
+       [activeAlarms]="getAlarmsFor(device.id)"
+       [attr.transform]="getTransform(i)"
+       (selectBreaker)="selectTransformerBreaker.emit(device.id)"
+       (selectTransformer)="selectTransformer.emit(device.id)">
     </g>
+  }
+</svg>
 
-    <g ws-bus
-       [x1]="750" [y1]="50" [x2]="750" [y2]="250"
-       label="Шина 0.4кВ" [labelX]="760" [labelY]="160" labelTransform="rotate(90 760,160)">
-    </g>
-
-    <g ws-line [x1]="50" [y1]="200" [x2]="750" [y2]="200" status="normal"></g>
-
-    @for (device of devicesArray(); track device.id; let i = $index) {
-      <g app-transformer-widget-container
-         [deviceId]="device.id"
-         [title]="device.displayName"
-         [activeAlarms]="getAlarmsFor(device.id)"
-         [attr.transform]="getTransform(i)">
-      </g>
-    }
-  </svg>
-</div>

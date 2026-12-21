@@ -1,39 +1,33 @@
-@if (alarms().length > 0) {
-  <div class="alarm__container">
-    <h3 class="alarm__header">🚨 Активные алармы ({{ alarms().length }})</h3>
+<h3 class="alarmPanel__header">🚨 Активные алармы ({{ alarms().length }})</h3>
 
-    <div class="alarm__list">
-      @for (alarm of alarms(); track alarm.deviceId + '::' + alarm.id) {
-        <div class="alarm__item"
-          [style.border-color]="alarm.isActive
-            ? (alarm.severity === AlarmSeverity.Critical ? 'var(--ws-color-status-critical)'
-            : 'var(--ws-color-status-warning)')
-            : 'var(--ws-color-status-disconnected)'">
+<div class="alarmPanel__list">
+  @for (alarm of alarms(); track alarm.deviceId + '::' + alarm.id) {
+    <div class="alarmPanel__item"
+      [class]="alarm.isActive ? (alarm.severity === AlarmSeverity.Critical ? 'critical' : 'warning') : null">
+      <div>
+        @if (alarm.isActive) {
+          <ws-status-badge
+            [status]="alarm.severity === AlarmSeverity.Critical ? 'critical' : 'warning'"
+            [label]="alarm.severity === AlarmSeverity.Critical ? 'КРИТИЧЕСКАЯ' : 'ПРЕДУПРЕЖДЕНИЕ'">
+          </ws-status-badge>
+        } @else {
+           <ws-status-badge
+            status="disconnected"
+            label="ПРОШЛА">
+          </ws-status-badge>
+        }
+        — {{ alarm.message }}
+      </div>
 
-          <div>
-            @if (alarm.isActive) {
-              <ws-status-badge
-                [status]="alarm.severity === AlarmSeverity.Critical ? 'critical' : 'warning'"
-                [label]="alarm.severity === AlarmSeverity.Critical ? 'КРИТИЧЕСКАЯ' : 'ПРЕДУПРЕЖДЕНИЕ'">
-              </ws-status-badge>
-            } @else {
-               <ws-status-badge
-                status="disconnected"
-                label="ПРОШЛА">
-              </ws-status-badge>
-            }
-            — {{ alarm.message }}
-          </div>
-
-          @if (!alarm.isAcknowledged) {
-            <ws-button
-              variant="primary"
-              (click)="acknowledge.emit({ id: alarm.id, deviceId: alarm.deviceId })">Принять</ws-button>
-          } @else {
-            <span class="ackText">✓ Принято</span>
-          }
-        </div>
+      @if (!alarm.isAcknowledged) {
+        <ws-button
+          variant="primary"
+          (click)="acknowledge.emit({ id: alarm.id, deviceId: alarm.deviceId })">
+          Принять
+        </ws-button>
+      } @else {
+        <span class="ackText">✓ Принято</span>
       }
     </div>
-  </div>
-}
+  }
+</div>

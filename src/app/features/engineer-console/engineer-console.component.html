@@ -7,23 +7,24 @@
       <p>Частота обновления UI: до 10 кадров/сек</p>
     </div>
 
-    <div class="status" [style.background]="connectionStatus() === 'connected'
-        ? 'color-mix(in srgb, var(--ws-color-status-normal) 20%, transparent)'
-        : 'var(--ws-background-color-error-high)'" [style.color]="connectionStatus() === 'connected'
-        ? 'var(--ws-color-status-normal)'
-        : 'var(--ws-color-status-critical)'">
-      {{ connectionStatus() === 'connected' ? '🟢 Сервер на связи' : '🔴 Нет связи с сервером' }}
-    </div>
+    <ws-state-tag
+      [label]="connectionStatus() === 'connected' ? '🟢 Сервер на связи' : '🔴 Нет связи с сервером'"
+      [state]="connectionStatus()">
+    </ws-state-tag>
   </div>
 
   <!-- Alarm panel -->
-  <app-alarm-panel
-    [alarms]="alarms()"
-    (acknowledge)="acknowledgeAlarm($event.id, $event.deviceId)">
-  </app-alarm-panel>
+  @if (alarms().length > 0) {
+    <ws-card [status]="alarmStatus()">
+      <app-alarm-panel
+        [alarms]="alarms()"
+        (acknowledge)="acknowledgeAlarm($event.id, $event.deviceId)">
+      </app-alarm-panel>
+    </ws-card>
+  }
 
   <!-- Transformer cards -->
-  <div class="wrapper">
+  <div class="gridCard">
     @for (device of deviceList(); track device.id) {
       <app-transformer-card
         [deviceId]="device.id"
@@ -34,15 +35,24 @@
   </div>
 
   <!-- Schema -->
-  <app-svg-schema [alarmsMap]="alarmsMap()" [devices]="devices()"></app-svg-schema>
+  <ws-card>
+    <app-svg-schema
+      [alarmsMap]="alarmsMap()"
+      [devices]="devices()"
+      (selectTransformerBreaker)="onSelectTransformerBreaker($event)"
+      (selectTransformer)="onSelectTransformer($event)">
+      </app-svg-schema>
+  </ws-card>
 
   <!-- Debugger -->
   <div class="debugger">
     <div class="debugger__container">
       <h4>📊 Отладчик буфера (Тегов в памяти: {{ tagsCount() }})</h4>
-      <button (click)="toggleDebug()">
+      <ws-button
+        variant="primary"
+        (click)="toggleDebug()">
         {{ showDebug() ? 'Скрыть JSON' : 'Показать JSON' }}
-      </button>
+      </ws-button>
     </div>
 
     @if (showDebug()) {

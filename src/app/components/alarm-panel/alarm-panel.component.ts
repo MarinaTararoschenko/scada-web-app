@@ -11,12 +11,11 @@ import { ButtonComponent, StatusBadgeComponent } from 'scada-ui';
     styleUrls: ['./alarm-panel.component.scss'],
     imports: [
         StatusBadgeComponent,
-        ButtonComponent
+        ButtonComponent,
     ]
 })
 export class AlarmPanelComponent {
     alarms = input.required<Alarm[]>();
-
     acknowledge = output<{ id: AlarmId, deviceId: string }>();
 
     public readonly AlarmSeverity = AlarmSeverity;

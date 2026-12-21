@@ -1,24 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { MetricCardComponent, ScadaStatus } from 'scada-ui';
+import { CardComponent, MetricCardComponent, ScadaStatus } from 'scada-ui';
 
 import { ScadaDataService } from '@services/scada-data.service';
 import { AlarmId } from '@models/scada.model';
+import { alarmLabel, alarmStatus, ampStatus, voltStatus } from '@core/utils/scada-status.utils';
 
 @Component({
     selector: 'app-transformer-card',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [MetricCardComponent],
+    imports: [MetricCardComponent, CardComponent],
     template: `
-        <ws-metric-card
-          [title]="title()"
-          [amp]="ampValue()"
-          [volt]="voltValue()"
-          [ampStatus]="ampStatus()"
-          [voltStatus]="voltStatus()"
-          [alarmLabel]="alarmLabel()"
-          [alarmStatus]="alarmStatus()">
-        </ws-metric-card>
+        <ws-card>
+            <ws-metric-card
+              [title]="title()"
+              [amp]="ampValue()"
+              [volt]="voltValue()"
+              [ampStatus]="ampStatus()"
+              [voltStatus]="voltStatus()"
+              [alarmLabel]="alarmLabel()"
+              [alarmStatus]="alarmStatus()">
+            </ws-metric-card>
+        </ws-card>
     `
 })
 export class TransformerCardComponent {
@@ -34,37 +37,21 @@ export class TransformerCardComponent {
         this.alarmsMap().get(this.deviceId()) ?? this.emptySet
     );
 
-    ampValue = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`)().value);
-    voltValue = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_VOLT`)().value);
+    private ampSignal = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`));
+    private voltSignal = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_VOLT`));
+    private isConnected = computed(() => this.scadaService.connectionStatus() === 'connected');
+
+    ampValue = computed(() => this.ampSignal()().value);
+    voltValue = computed(() => this.voltSignal()().value);
 
     hasShortCircuit = computed(() => this.alarmsList().has('sc'));
     hasOverload = computed(() => this.alarmsList().has('overload'));
     hasOvervoltage = computed(() => this.alarmsList().has('overvoltage'));
     hasUndervoltage = computed(() => this.alarmsList().has('undervoltage'));
 
-    ampStatus = computed<ScadaStatus>(() => {
-        if (this.hasShortCircuit()) return 'critical';
-        if (this.hasOverload()) return 'warning';
-        return 'normal';
-    });
+    ampStatus = computed<ScadaStatus>(() => ampStatus(this.alarmsList(), this.isConnected()));
+    voltStatus = computed<ScadaStatus>(() => voltStatus(this.alarmsList(), this.isConnected()));
 
-    voltStatus = computed<ScadaStatus>(() => {
-        if (this.hasShortCircuit() || this.hasOvervoltage()) return 'critical';
-        if (this.hasUndervoltage()) return 'warning';
-        return 'normal';
-    });
-
-    alarmLabel = computed<string | undefined>(() => {
-        if (this.hasShortCircuit()) return '🔴 КЗ';
-        if (this.hasOverload()) return '⚠️ ПЕРЕГРУЗ';
-        if (this.hasOvervoltage()) return '🔴 ПЕРЕНАПРЯЖЕНИЕ';
-        if (this.hasUndervoltage()) return '⚠️ НЕДОНАПРЯЖЕНИЕ';
-        return undefined;
-    });
-
-    alarmStatus = computed<ScadaStatus | undefined>(() => {
-        if (this.hasShortCircuit() || this.hasOvervoltage()) return 'critical';
-        if (this.hasOverload() || this.hasUndervoltage()) return 'warning';
-        return undefined;
-    });
+    alarmLabel = computed<string | undefined>(() => alarmLabel(this.alarmsList()));
+    alarmStatus = computed<ScadaStatus | undefined>(() => alarmStatus(this.alarmsList()));
 }
