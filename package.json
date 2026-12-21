@@ -7,7 +7,10 @@
     "server": "node tools/mock-server/server.js",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "storybook": "nx run scada-ui:storybook",
+    "build-storybook": "nx run scada-ui:build-storybook",
+    "build:scada-ui": "nx run scada-ui:build"
   },
   "private": true,
   "dependencies": {
@@ -24,10 +27,19 @@
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
+    "@angular-devkit/architect": "^0.1902.25",
     "@angular-devkit/build-angular": "^19.2.27",
+    "@angular-devkit/core": "^19.2.25",
+    "@angular/build": "^19.2.25",
     "@angular/cli": "^19.2.27",
     "@angular/compiler-cli": "^19.2.25",
+    "@chromatic-com/storybook": "latest",
+    "@nx/angular": "^24.1.1",
+    "@storybook/addon-a11y": "11.0.6",
+    "@storybook/addon-docs": "11.0.6",
+    "@storybook/angular": "^11.0.6",
     "@types/jasmine": "~5.1.0",
+    "@types/node": "^22",
     "concurrently": "^9.2.5",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",
@@ -36,6 +48,9 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "ng-packagr": "^19.2.0",
+    "nx": "^24.1.1",
+    "sass": "^2.1.0",
+    "storybook": "^11.0.6",
     "typescript": "~5.5.2",
     "ws": "^8.18.0"
   }
