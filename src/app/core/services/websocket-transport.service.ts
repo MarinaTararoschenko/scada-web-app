@@ -23,6 +23,14 @@ export class WebSocketTransport implements ITransport, OnDestroy {
     public connect(): void {
         if (this.isDestroyed) return;
 
+        if (this.reconnectTimer) {
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = undefined;
+        }
+        if (this.socket && (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)) {
+            return;
+        }
+
         this.zone.runOutsideAngular(() => {
             this.socket = new WebSocket(this.url);
 
@@ -33,6 +41,10 @@ export class WebSocketTransport implements ITransport, OnDestroy {
 
             this.socket.onmessage = (event) => {
                  this.messagesSubject.next(event.data);
+            };
+
+            this.socket.onerror = () => {
+                this.socket.close();
             };
 
             this.socket.onclose = () => {

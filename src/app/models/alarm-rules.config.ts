@@ -5,7 +5,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'sc',
         tagId: 'TR_01_AMP',
-        message: 'КЗ (ТР_01)',
+        message: 'КЗ (Т-1)',
         severity: 'critical',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value >= 300,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value < 295
@@ -13,7 +13,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'overload',
         tagId: 'TR_01_AMP',
-        message: 'Перегруз (ТР_01)',
+        message: 'Перегруз (Т-1)',
         severity: 'warning',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 212 && tag.value < 300,
         resetCondition: (tag) => tag.quality === TagQuality.Good && (tag.value <= 210 || tag.value >= 300)
@@ -21,7 +21,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'overvoltage',
         tagId: 'TR_01_VOLT',
-        message: 'Перенапряжение (ТР_01)',
+        message: 'Перенапряжение (Т-1)',
         severity: 'critical',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 10.6,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value <= 10.55
@@ -29,7 +29,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'undervoltage',
         tagId: 'TR_01_VOLT',
-        message: 'Недонапряжение (ТР_01)',
+        message: 'Недонапряжение (Т-1)',
         severity: 'warning',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 0 && tag.value < 10.0,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value >= 10.05
@@ -39,7 +39,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'sc',
         tagId: 'TR_02_AMP',
-        message: 'КЗ (ТР_02)',
+        message: 'КЗ (Т-2)',
         severity: 'critical',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value >= 300,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value < 295
@@ -47,7 +47,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'overload',
         tagId: 'TR_02_AMP',
-        message: 'Перегруз (ТР_02)',
+        message: 'Перегруз (Т-2)',
         severity: 'warning',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 212 && tag.value < 300,
         resetCondition: (tag) => tag.quality === TagQuality.Good && (tag.value <= 210 || tag.value >= 300)
@@ -55,7 +55,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'overvoltage',
         tagId: 'TR_02_VOLT',
-        message: 'Перенапряжение (ТР_02)',
+        message: 'Перенапряжение (Т-2)',
         severity: 'critical',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 10.6,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value <= 10.55
@@ -63,7 +63,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'undervoltage',
         tagId: 'TR_02_VOLT',
-        message: 'Недонапряжение (ТР_02)',
+        message: 'Недонапряжение (Т-2)',
         severity: 'warning',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 0 && tag.value < 10.0,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value >= 10.05
@@ -73,7 +73,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'sc',
         tagId: 'TR_03_AMP',
-        message: 'КЗ (ТР_03)',
+        message: 'КЗ (Т-3)',
         severity: 'critical',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value >= 300,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value < 295
@@ -81,7 +81,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'overload',
         tagId: 'TR_03_AMP',
-        message: 'Перегруз (ТР_03)',
+        message: 'Перегруз (Т-3)',
         severity: 'warning',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 212 && tag.value < 300,
         resetCondition: (tag) => tag.quality === TagQuality.Good && (tag.value <= 210 || tag.value >= 300)
@@ -89,7 +89,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'overvoltage',
         tagId: 'TR_03_VOLT',
-        message: 'Перенапряжение (ТР_03)',
+        message: 'Перенапряжение (Т-3)',
         severity: 'critical',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 10.6,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value <= 10.55
@@ -97,7 +97,7 @@ export const ALARM_RULES: AlarmRule[] = [
     {
         id: 'undervoltage',
         tagId: 'TR_03_VOLT',
-        message: 'Недонапряжение (ТР_03)',
+        message: 'Недонапряжение (Т-3)',
         severity: 'warning',
         triggerCondition: (tag) => tag.quality === TagQuality.Good && tag.value > 0 && tag.value < 10.0,
         resetCondition: (tag) => tag.quality === TagQuality.Good && tag.value >= 10.05
