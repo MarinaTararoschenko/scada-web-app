@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal, inject, effect } from '@angular/core';
+import { Router } from '@angular/router';
 import { Observable, Subject, merge } from 'rxjs';
 import { scan, map, distinctUntilChanged } from 'rxjs/operators';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -25,6 +26,7 @@ export class ScadaDataService implements OnDestroy {
     private transport = inject(SCADA_TRANSPORT);
     private zone = inject(NgZone);
     private auth = inject(AuthService);
+    private router = inject(Router);
 
     private tagSignals = new Map<string, WritableSignal<ScadaTag>>();
     private pendingUpdates = new Map<string, ScadaTag>();
@@ -57,6 +59,14 @@ export class ScadaDataService implements OnDestroy {
         ).subscribe(status => {
             this.connectionStatus.set(status);
             if (status === 'disconnected') this.invalidateAllTags();
+        });
+
+        // Server rejected the token — drop the session and return to login
+        this.transport.unauthorized$.pipe(
+            takeUntilDestroyed()
+        ).subscribe(() => {
+            this.auth.logout();
+            this.router.navigate(['/login']);
         });
 
         this.transport.messages$.pipe(

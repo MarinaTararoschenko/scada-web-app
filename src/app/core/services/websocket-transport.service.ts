@@ -1,4 +1,4 @@
-import { inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { ITransport } from '@core/models/transport.interface';
 import { SCADA_CONFIG } from '@core/tokens/scada-config.token';
@@ -15,9 +15,11 @@ export class WebSocketTransport implements ITransport, OnDestroy {
 
     private messagesSubject = new Subject<string>();
     private statusSubject = new BehaviorSubject<'connected' | 'disconnected'>('disconnected');
+    private unauthorizedSubject = new Subject<void>();
 
     public messages$ = this.messagesSubject.asObservable();
     public connectionStatus$ = this.statusSubject.asObservable();
+    public unauthorized$ = this.unauthorizedSubject.asObservable();
 
     public connect(token?: string): void {
         if (this.isDestroyed) return;
@@ -41,7 +43,7 @@ export class WebSocketTransport implements ITransport, OnDestroy {
             };
 
             this.socket.onmessage = (event) => {
-                 this.messagesSubject.next(event.data);
+                this.messagesSubject.next(event.data);
             };
 
             this.socket.onerror = (event) => {
@@ -50,18 +52,20 @@ export class WebSocketTransport implements ITransport, OnDestroy {
             };
 
             this.socket.onclose = (event) => {
+                this.zone.run(() => this.statusSubject.next('disconnected'));
+
                 if (event.code === 4401) {
-                    console.error(`[WS] closed: code=${event.code} reason=${event.reason}`);
-                } else {
                     console.warn(`[WS] closed: code=${event.code} reason=${event.reason}`);
+                    this.zone.run(() => this.unauthorizedSubject.next());
+                    return;
                 }
 
-                this.zone.run(() => this.statusSubject.next('disconnected'));
-                
-                if (!this.isDestroyed && event.code !== 4401) {
+                console.warn(`[WS] closed: code=${event.code} reason=${event.reason}`);
+
+                if (!this.isDestroyed) {
                     const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
                     this.reconnectAttempts++;
-                    this.reconnectTimer = setTimeout(() => this.connect(), delay);
+                    this.reconnectTimer = setTimeout(() => this.connect(token), delay);
                 }
             };
         });
@@ -77,5 +81,6 @@ export class WebSocketTransport implements ITransport, OnDestroy {
         this.disconnect();
         this.messagesSubject.complete();
         this.statusSubject.complete();
+        this.unauthorizedSubject.complete();
     }
 }
