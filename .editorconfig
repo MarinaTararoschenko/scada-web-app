@@ -13,6 +13,11 @@ quote_type = single
 indent_size = 4
 ij_typescript_use_double_quotes = false
 
+[*.js]
+quote_type = single
+indent_size = 4
+ij_typescript_use_double_quotes = false
+
 [*.md]
 max_line_length = off
 trim_trailing_whitespace = false

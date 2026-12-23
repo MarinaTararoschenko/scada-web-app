@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "concurrently \"npm run server\" \"ng serve\"",
-    "server": "node tools/mock-server/server.js",
+    "start": "concurrently \"pnpm server\" \"ng serve\"",
+    "server": "node --env-file=tools/mock-server/.env tools/mock-server/server.js",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

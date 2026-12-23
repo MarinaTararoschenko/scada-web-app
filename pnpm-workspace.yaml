@@ -1,4 +1,6 @@
-packages: ['projects/*']
+packages:
+  - 'projects/*'
+  - 'tools/mock-server'
 
 allowBuilds:
   '@parcel/watcher': true
