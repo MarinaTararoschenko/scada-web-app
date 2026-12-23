@@ -4,20 +4,23 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { SCADA_TRANSPORT } from '@core/tokens/scada-transport.token';
 import { WebSocketTransport } from '@core/services/websocket-transport.service';
-import { SCADA_URL } from '@core/tokens/scada-url.token';
 import { ScadaDataService } from '@services/scada-data.service';
+import { SCADA_CONFIG, ScadaConfig } from '@core/tokens/scada-config.token';
+import { environment } from 'environments/environment';
+import { provideHttpClient } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideZoneChangeDetection({ eventCoalescing: true }),
         provideRouter(routes),
+        provideHttpClient(),
         {
-            provide: SCADA_URL,
-            useValue: 'ws://localhost:8081'
+            provide: SCADA_CONFIG,
+            useValue: { wsUrl: environment.wsUrl, apiUrl: environment.apiUrl } as ScadaConfig,
         },
         {
             provide: SCADA_TRANSPORT,
-            useFactory: () => new WebSocketTransport(inject(NgZone), 'ws://localhost:8081')
+            useFactory: () => new WebSocketTransport(),
         },
         provideAppInitializer(() => {
             inject(ScadaDataService)

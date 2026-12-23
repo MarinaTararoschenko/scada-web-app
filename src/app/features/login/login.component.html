@@ -1,0 +1,28 @@
+<div class="login">
+  <ws-card>
+    <form class="login__form" [formGroup]="form" (ngSubmit)="submit()">
+      <h2 class="login__title">Вход в Web-SCADA</h2>
+
+      <label class="login__field">
+        <span>Логин</span>
+        <input formControlName="username" type="text" autocomplete="username" />
+      </label>
+
+      <label class="login__field">
+        <span>Пароль</span>
+        <input formControlName="password" type="password" autocomplete="current-password" />
+      </label>
+
+      @if (error()) {
+        <div class="login__error">{{ error() }}</div>
+      }
+
+      <ws-button
+        type="submit"
+        variant="primary"
+        [disabled]="form.invalid || loading() || loginFailed()">
+        {{ loading() ? 'Вход...' : 'Войти' }}
+      </ws-button>
+    </form>
+  </ws-card>
+</div>
