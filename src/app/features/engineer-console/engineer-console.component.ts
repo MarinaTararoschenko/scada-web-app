@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { ScadaDataService } from '@services/scada-data.service';
-import { AlarmId, AlarmSeverity, ScadaDevice } from '@models/scada.model';
+import { AlarmId, AlarmSeverity, ScadaAsset } from '@models/scada.model';
 import { SvgSchemaComponent } from '@components/svg-schema/svg-schema.component';
 import { TransformerCardComponent } from '@components/transformer-card/transformer-card.component';
 import { AlarmPanelComponent } from '@components/alarm-panel/alarm-panel.component';
@@ -28,27 +28,27 @@ export class EngineerConsoleComponent {
     public alarms = this.scadaService.alarms;
     public connectionStatus = this.scadaService.connectionStatus;
     public tagsCount = this.scadaService.tagsCount;
-    public devices = this.scadaService.devices;
+    public assets = this.scadaService.assets;
 
     /**
-     * Devices as an array for @for iteration.
+     * Assets as an array for @for iteration.
      */
-    public deviceList = computed<ScadaDevice[]>(() => Array.from(this.devices().values()));
+    public assetList = computed<ScadaAsset[]>(() => Array.from(this.assets().values()));
 
     /**
-     * Maps active alarms to their respective devices.
+     * Maps active alarms to their respective assets.
      * Returns a ReadonlyMap to prevent mutation by consumers.
      */
     public alarmsMap = computed<ReadonlyMap<string, ReadonlySet<AlarmId>>>(() => {
         const map = new Map<string, Set<AlarmId>>();
 
-        for (const device of this.deviceList()) {
-            map.set(device.id, new Set<AlarmId>());
+        for (const asset of this.assetList()) {
+            map.set(asset.id, new Set<AlarmId>());
         }
 
         for (const alarm of this.alarms()) {
             if (alarm.isActive) {
-                map.get(alarm.deviceId)?.add(alarm.id);
+                map.get(alarm.assetId)?.add(alarm.id);
             }
         }
         return map;
@@ -76,17 +76,17 @@ export class EngineerConsoleComponent {
     }
 
     /**
-     * Acknowledges a specific alarm for a specific device.
+     * Acknowledges a specific alarm for a specific asset.
      */
-    public acknowledgeAlarm(id: AlarmId, deviceId: string) {
-        this.scadaService.acknowledgeAlarm(id, deviceId);
+    public acknowledgeAlarm(id: AlarmId, assetId: string) {
+        this.scadaService.acknowledgeAlarm(id, assetId);
     }
 
-    public onSelectTransformerBreaker(deviceId: string) {
-        console.log('selectTransformerBreaker: ', deviceId);
+    public onSelectTransformerBreaker(assetId: string) {
+        console.log('selectTransformerBreaker: ', assetId);
     }
 
-    public onSelectTransformer(deviceId: string) {
-        console.log('onSelectTransformer: ', deviceId);
+    public onSelectTransformer(assetId: string) {
+        console.log('onSelectTransformer: ', assetId);
     }
 }

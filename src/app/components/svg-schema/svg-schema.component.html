@@ -16,15 +16,14 @@
 
   <g ws-line [x1]="180" [y1]="202" [x2]="747" [y2]="202" status="normal"></g>
 
-  @for (device of devicesArray(); track device.id; let i = $index) {
+  @for (asset of assetsArray(); track asset.id; let i = $index) {
     <g app-transformer-widget-container
-       [deviceId]="device.id"
-       [title]="device.displayName"
-       [activeAlarms]="getAlarmsFor(device.id)"
+       [assetId]="asset.id"
+       [title]="asset.displayName"
+       [activeAlarms]="getAlarmsFor(asset.id)"
        [attr.transform]="getTransform(i)"
-       (selectBreaker)="selectTransformerBreaker.emit(device.id)"
-       (selectTransformer)="selectTransformer.emit(device.id)">
+       (selectBreaker)="selectTransformerBreaker.emit(asset.id)"
+       (selectTransformer)="selectTransformer.emit(asset.id)">
     </g>
   }
 </svg>
-

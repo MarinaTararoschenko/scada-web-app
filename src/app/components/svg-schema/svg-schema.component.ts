@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { AlarmId, ScadaDevice } from '@models/scada.model';
+import { AlarmId, ScadaAsset } from '@models/scada.model';
 import { TransformerWidgetContainerComponent } from '@components/transformer-widget-container/transformer-widget-container.component';
 import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
 
@@ -22,34 +22,34 @@ import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
 })
 export class SvgSchemaComponent {
     alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
-    devices = input.required<ReadonlyMap<string, ScadaDevice>>();
+    assets = input.required<ReadonlyMap<string, ScadaAsset>>();
     selectTransformerBreaker = output<string>();
     selectTransformer = output<string>();
 
     private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
     /**
-     * Devices as an array for @for iteration.
+     * Assets as an array for @for iteration.
      */
-    public devicesArray = computed(() => Array.from(this.devices().values()));
+    public assetsArray = computed(() => Array.from(this.assets().values()));
 
     /**
-     * Computes X position for a device based on its index.
+     * Computes X position for an asset based on its index.
      * In a real SCADA layout positions come from the schema configuration.
      */
     public getTransform(index: number): string {
-        const total = this.devicesArray().length;
+        const total = this.assetsArray().length;
         const x = total > 0 ? 200 + index * (400 / Math.max(total - 1, 1)) : 200;
         return `translate(${x}, 200)`;
     }
 
-    public getAlarmsFor(deviceId: string): ReadonlySet<AlarmId> {
-        return this.alarmsMap().get(deviceId) ?? this.emptySet;
+    public getAlarmsFor(assetId: string): ReadonlySet<AlarmId> {
+        return this.alarmsMap().get(assetId) ?? this.emptySet;
     }
 
     bus04Status = computed<ScadaStatus>(() => {
-        const devices = this.devicesArray();
-        if (devices.length === 0) return 'normal';
-        return devices.every(d => this.getAlarmsFor(d.id).has('sc')) ? 'disconnected' : 'normal';
+        const assets = this.assetsArray();
+        if (assets.length === 0) return 'normal';
+        return assets.every(d => this.getAlarmsFor(d.id).has('sc')) ? 'disconnected' : 'normal';
     });
 }

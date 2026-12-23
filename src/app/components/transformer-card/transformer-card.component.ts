@@ -27,18 +27,18 @@ import { alarmLabel, alarmStatus, ampStatus, voltStatus } from '@core/utils/scad
 export class TransformerCardComponent {
     private scadaService = inject(ScadaDataService);
 
-    deviceId = input.required<string>();
+    assetId = input.required<string>();
     title = input.required<string>();
     alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
 
     private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
     private alarmsList = computed<ReadonlySet<AlarmId>>(() =>
-        this.alarmsMap().get(this.deviceId()) ?? this.emptySet
+        this.alarmsMap().get(this.assetId()) ?? this.emptySet
     );
 
-    private ampSignal = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`));
-    private voltSignal = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_VOLT`));
+    private ampSignal = computed(() => this.scadaService.getTagSignal(`${this.assetId()}_AMP`));
+    private voltSignal = computed(() => this.scadaService.getTagSignal(`${this.assetId()}_VOLT`));
     private isConnected = computed(() => this.scadaService.connectionStatus() === 'connected');
 
     ampValue = computed(() => this.ampSignal()().value);

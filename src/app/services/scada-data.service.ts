@@ -1,20 +1,21 @@
-import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal, inject } from '@angular/core';
+import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal, inject, effect } from '@angular/core';
 import { Observable, Subject, merge } from 'rxjs';
 import { scan, map, distinctUntilChanged } from 'rxjs/operators';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { ScadaTag, ScadaDevice, Alarm, AlarmId, AlarmRule, TagQuality } from '@models/scada.model';
+import { ScadaTag, ScadaAsset, Alarm, AlarmId, AlarmRule, TagQuality } from '@models/scada.model';
 import { ALARM_RULES } from '@models/alarm-rules.config';
 import { SCADA_TRANSPORT } from '@core/tokens/scada-transport.token';
+import { AuthService } from '@core/services/auth.service';
 
 type BatchAlarmEvent =
     | { type: 'DATA'; tags: ScadaTag[] }
-    | { type: 'ACK'; id: AlarmId, deviceId: string };
+    | { type: 'ACK'; id: AlarmId; assetId: string };
 
 type HandshakeMessage = {
     type: 'handshake';
-    devices: ScadaDevice[];
-    tags: { id: string; deviceId: string }[];
+    assets: ScadaAsset[];
+    tags: { id: string; assetId: string }[];
 };
 
 @Injectable({
@@ -23,6 +24,7 @@ type HandshakeMessage = {
 export class ScadaDataService implements OnDestroy {
     private transport = inject(SCADA_TRANSPORT);
     private zone = inject(NgZone);
+    private auth = inject(AuthService);
 
     private tagSignals = new Map<string, WritableSignal<ScadaTag>>();
     private pendingUpdates = new Map<string, ScadaTag>();
@@ -31,16 +33,16 @@ export class ScadaDataService implements OnDestroy {
     }).asReadonly();
     /** Incremented when a new tag signal is added to tagSignals (not on value updates). */
     private readonly tagsVersion = signal(0);
-    private tagToDevice = new Map<string, string>();
+    private tagToAsset = new Map<string, string>();
     private flushTimer?: ReturnType<typeof setInterval>;
 
     private rawBatchStream$ = new Subject<ScadaTag[]>();
-    private acknowledgeStream$ = new Subject<{ id: AlarmId, deviceId: string }>();
+    private acknowledgeStream$ = new Subject<{ id: AlarmId; assetId: string }>();
     private rulesByTagId = new Map<string, AlarmRule[]>();
 
     public readonly connectionStatus = signal<'connected' | 'disconnected'>('disconnected');
     public readonly tagsCount = signal<number>(0);
-    public readonly devices = signal<ReadonlyMap<string, ScadaDevice>>(new Map());
+    public readonly assets = signal<ReadonlyMap<string, ScadaAsset>>(new Map());
     public readonly alarms: Signal<Alarm[]>;
 
     constructor() {
@@ -78,29 +80,39 @@ export class ScadaDataService implements OnDestroy {
                 }
             } catch (e) { console.error('SCADA packet parsing error:', e); }
         });
+
+        // Connect when a token appears, disconnect when it disappears
+        effect(() => {
+            const token = this.auth.accessToken();
+            if (token) {
+                this.transport.connect(token);
+            } else {
+                this.transport.disconnect();
+            }
+        });
     }
 
     private isHandshake(msg: unknown): msg is HandshakeMessage {
         return typeof msg === 'object' && msg !== null
             && (msg as HandshakeMessage).type === 'handshake'
-            && Array.isArray((msg as HandshakeMessage).devices)
+            && Array.isArray((msg as HandshakeMessage).assets)
             && Array.isArray((msg as HandshakeMessage).tags);
     }
 
     /**
      * Creates writable signals for all tags announced by the server in the handshake,
-     * stores device metadata and tag-to-device mapping.
+     * stores asset metadata and tag-to-asset mapping.
      */
     private handleHandshake(handshake: HandshakeMessage) {
-        const devicesMap = new Map<string, ScadaDevice>();
-        for (const dev of handshake.devices) {
-            devicesMap.set(dev.id, dev);
+        const assetsMap = new Map<string, ScadaAsset>();
+        for (const asset of handshake.assets) {
+            assetsMap.set(asset.id, asset);
         }
-        this.devices.set(devicesMap);
+        this.assets.set(assetsMap);
 
-        this.tagToDevice.clear();
+        this.tagToAsset.clear();
         for (const tag of handshake.tags) {
-            this.tagToDevice.set(tag.id, tag.deviceId);
+            this.tagToAsset.set(tag.id, tag.assetId);
             const initialValue: ScadaTag = {
                 id: tag.id,
                 value: 0,
@@ -137,10 +149,10 @@ export class ScadaDataService implements OnDestroy {
     }
 
     /**
-     * Sends an acknowledgment command for a specific alarm on a specific device.
+     * Sends an acknowledgment command for a specific alarm on a specific asset.
      */
-    public acknowledgeAlarm(id: AlarmId, deviceId: string) {
-        this.acknowledgeStream$.next({ id, deviceId });
+    public acknowledgeAlarm(id: AlarmId, assetId: string) {
+        this.acknowledgeStream$.next({ id, assetId });
     }
 
     /**
@@ -205,7 +217,7 @@ export class ScadaDataService implements OnDestroy {
     private buildAlarmsStream() {
         const dataEvents$ = this.rawBatchStream$.pipe(map((tags): BatchAlarmEvent => ({ type: 'DATA', tags })));
         const ackEvents$ = this.acknowledgeStream$.pipe(
-            map((data): BatchAlarmEvent => ({ type: 'ACK', id: data.id, deviceId: data.deviceId }))
+            map((data): BatchAlarmEvent => ({ type: 'ACK', id: data.id, assetId: data.assetId }))
         );
 
         return merge(dataEvents$, ackEvents$).pipe(
@@ -213,7 +225,7 @@ export class ScadaDataService implements OnDestroy {
                 if (event.type === 'ACK') {
                     let changed = false;
                     const nextAlarms = activeAlarms.reduce<Alarm[]>((acc, a) => {
-                        if (a.id === event.id && a.deviceId === event.deviceId && !a.isAcknowledged) {
+                        if (a.id === event.id && a.assetId === event.assetId && !a.isAcknowledged) {
                             changed = true;
                             if (a.isActive) acc.push({ ...a, isAcknowledged: true });
                         } else {
@@ -260,8 +272,8 @@ export class ScadaDataService implements OnDestroy {
             return false;
         }
 
-        const deviceId = this.tagToDevice.get(tag.id) ?? '';
-        const idx = alarms.findIndex(a => a.id === rule.id && a.deviceId === deviceId);
+        const assetId = this.tagToAsset.get(tag.id) ?? '';
+        const idx = alarms.findIndex(a => a.id === rule.id && a.assetId === assetId);
         const isCurrentlyActive = idx !== -1 && alarms[idx].isActive;
 
         if (!isCurrentlyActive) {
@@ -269,7 +281,7 @@ export class ScadaDataService implements OnDestroy {
                 if (idx === -1) {
                     alarms.push({
                         id: rule.id,
-                        deviceId,
+                        assetId,
                         message: rule.message,
                         severity: rule.severity,
                         isAcknowledged: false,

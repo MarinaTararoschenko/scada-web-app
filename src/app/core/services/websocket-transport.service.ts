@@ -1,10 +1,13 @@
-import { Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { inject, Injectable, NgZone, OnDestroy } from '@angular/core';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { ITransport } from '@core/models/transport.interface';
-import { SCADA_URL } from '@core/tokens/scada-url.token';
+import { SCADA_CONFIG } from '@core/tokens/scada-config.token';
 
 @Injectable()
 export class WebSocketTransport implements ITransport, OnDestroy {
+    private zone = inject(NgZone);
+    private config = inject(SCADA_CONFIG);
+
     private socket!: WebSocket;
     private isDestroyed = false;
     private reconnectTimer?: ReturnType<typeof setTimeout>;
@@ -16,12 +19,9 @@ export class WebSocketTransport implements ITransport, OnDestroy {
     public messages$ = this.messagesSubject.asObservable();
     public connectionStatus$ = this.statusSubject.asObservable();
 
-    constructor(private zone: NgZone, @Inject(SCADA_URL) private url: string) {
-        this.connect();
-    }
-
-    public connect(): void {
+    public connect(token?: string): void {
         if (this.isDestroyed) return;
+        if (!token) return;
 
         if (this.reconnectTimer) {
             clearTimeout(this.reconnectTimer);
@@ -32,7 +32,8 @@ export class WebSocketTransport implements ITransport, OnDestroy {
         }
 
         this.zone.runOutsideAngular(() => {
-            this.socket = new WebSocket(this.url);
+            const url = `${this.config.wsUrl}?token=${encodeURIComponent(token)}`;
+            this.socket = new WebSocket(url);
 
             this.socket.onopen = () => {
                 this.reconnectAttempts = 0;
@@ -43,13 +44,21 @@ export class WebSocketTransport implements ITransport, OnDestroy {
                  this.messagesSubject.next(event.data);
             };
 
-            this.socket.onerror = () => {
+            this.socket.onerror = (event) => {
+                console.error('[WS] error', event);
                 this.socket.close();
             };
 
-            this.socket.onclose = () => {
+            this.socket.onclose = (event) => {
+                if (event.code === 4401) {
+                    console.error(`[WS] closed: code=${event.code} reason=${event.reason}`);
+                } else {
+                    console.warn(`[WS] closed: code=${event.code} reason=${event.reason}`);
+                }
+
                 this.zone.run(() => this.statusSubject.next('disconnected'));
-                if (!this.isDestroyed) {
+                
+                if (!this.isDestroyed && event.code !== 4401) {
                     const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
                     this.reconnectAttempts++;
                     this.reconnectTimer = setTimeout(() => this.connect(), delay);

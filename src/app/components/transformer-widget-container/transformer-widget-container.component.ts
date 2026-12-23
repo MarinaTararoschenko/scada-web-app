@@ -29,14 +29,14 @@ import { ampStatus, transformerStatus, voltStatus } from '@core/utils/scada-stat
 export class TransformerWidgetContainerComponent {
     private scadaService = inject(ScadaDataService);
 
-    deviceId = input.required<string>();
+    assetId = input.required<string>();
     title = input<string>();
     activeAlarms = input.required<ReadonlySet<AlarmId>>();
     selectBreaker = output<void>();
     selectTransformer = output<void>();
 
-    private ampTag = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_AMP`)());
-    private voltTag = computed(() => this.scadaService.getTagSignal(`${this.deviceId()}_VOLT`)());
+    private ampTag = computed(() => this.scadaService.getTagSignal(`${this.assetId()}_AMP`)());
+    private voltTag = computed(() => this.scadaService.getTagSignal(`${this.assetId()}_VOLT`)());
 
     ampValue = computed(() => this.ampTag().value);
     voltValue = computed(() => this.voltTag().value);

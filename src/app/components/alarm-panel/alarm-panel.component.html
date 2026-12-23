@@ -1,7 +1,7 @@
 <h3 class="alarmPanel__header">🚨 Активные алармы ({{ alarms().length }})</h3>
 
 <div class="alarmPanel__list">
-  @for (alarm of alarms(); track alarm.deviceId + '::' + alarm.id) {
+  @for (alarm of alarms(); track alarm.assetId + '::' + alarm.id) {
     <div class="alarmPanel__item"
       [class]="alarm.isActive ? (alarm.severity === AlarmSeverity.Critical ? 'critical' : 'warning') : null">
       <div>
@@ -22,7 +22,7 @@
       @if (!alarm.isAcknowledged) {
         <ws-button
           variant="primary"
-          (click)="acknowledge.emit({ id: alarm.id, deviceId: alarm.deviceId })">
+          (click)="acknowledge.emit({ id: alarm.id, assetId: alarm.assetId })">
           Принять
         </ws-button>
       } @else {

@@ -18,17 +18,17 @@
     <ws-card [status]="alarmStatus()">
       <app-alarm-panel
         [alarms]="alarms()"
-        (acknowledge)="acknowledgeAlarm($event.id, $event.deviceId)">
+        (acknowledge)="acknowledgeAlarm($event.id, $event.assetId)">
       </app-alarm-panel>
     </ws-card>
   }
 
   <!-- Transformer cards -->
   <div class="gridCard">
-    @for (device of deviceList(); track device.id) {
+    @for (asset of assetList(); track asset.id) {
       <app-transformer-card
-        [deviceId]="device.id"
-        [title]="device.displayName"
+        [assetId]="asset.id"
+        [title]="asset.displayName"
         [alarmsMap]="alarmsMap()">
       </app-transformer-card>
     }
@@ -38,7 +38,7 @@
   <ws-card>
     <app-svg-schema
       [alarmsMap]="alarmsMap()"
-      [devices]="devices()"
+      [assets]="assets()"
       (selectTransformerBreaker)="onSelectTransformerBreaker($event)"
       (selectTransformer)="onSelectTransformer($event)">
       </app-svg-schema>

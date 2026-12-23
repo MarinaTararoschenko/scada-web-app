@@ -12,8 +12,9 @@ export const TagQuality = {
 
 export type TagQuality = typeof TagQuality[keyof typeof TagQuality];
 
-export interface ScadaDevice {
+export interface ScadaAsset {
     id: string;
+    type: string;
     displayName: string;
 }
 
@@ -28,7 +29,7 @@ export type AlarmId = 'sc' | 'overload' | 'overvoltage' | 'undervoltage';
 
 export interface Alarm {
     id: AlarmId;
-    deviceId: string;
+    assetId: string;
     message: string;
     severity: AlarmSeverity;
     isAcknowledged: boolean;

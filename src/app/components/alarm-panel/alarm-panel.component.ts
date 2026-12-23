@@ -16,7 +16,7 @@ import { ButtonComponent, StatusBadgeComponent } from 'scada-ui';
 })
 export class AlarmPanelComponent {
     alarms = input.required<Alarm[]>();
-    acknowledge = output<{ id: AlarmId, deviceId: string }>();
+    acknowledge = output<{ id: AlarmId, assetId: string }>();
 
     public readonly AlarmSeverity = AlarmSeverity;
 }
