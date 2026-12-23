@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "id": "TR_01",
+      "type": "transformer",
+      "displayName": "Трансформатор Т-1",
+      "tags": [
+        { "id": "TR_01_AMP",  "unit": "A",  "kind": "analog" },
+        { "id": "TR_01_VOLT", "unit": "kV", "kind": "analog" }
+      ]
+    },
+    {
+      "id": "TR_02",
+      "type": "transformer",
+      "displayName": "Трансформатор Т-2",
+      "tags": [
+        { "id": "TR_02_AMP",  "unit": "A",  "kind": "analog" },
+        { "id": "TR_02_VOLT", "unit": "kV", "kind": "analog" }
+      ]
+    },
+    {
+      "id": "TR_03",
+      "type": "transformer",
+      "displayName": "Трансформатор Т-3",
+      "tags": [
+        { "id": "TR_03_AMP",  "unit": "A",  "kind": "analog" },
+        { "id": "TR_03_VOLT", "unit": "kV", "kind": "analog" }
+      ]
+    }
+  ]
+}
