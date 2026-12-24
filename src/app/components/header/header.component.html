@@ -1,0 +1,26 @@
+<div class="header">
+
+  <div class="header__profile">
+    <span class="header__name">{{ displayName() }}</span>
+    @if (roleLabel()) {
+      <ws-badge variant="brand" [label]="roleLabel()" />
+    }
+    <ws-button variant="secondary" (click)="logout()">Выйти</ws-button>
+  </div>
+
+  <div class="header__content">
+    <div class="header__titles">
+      <h1>{{ title() }}</h1>
+
+      @if (subtitle()) {
+        <p>{{ subtitle() }}</p>
+      }
+    </div>
+
+    <ws-state-tag
+      [label]="connectionStatus() === 'connected' ? '🟢 Сервер на связи' : '🔴 Нет связи с сервером'"
+      [state]="connectionStatus()">
+    </ws-state-tag>
+  </div>
+
+</div>

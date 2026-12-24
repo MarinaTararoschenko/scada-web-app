@@ -1,27 +1,21 @@
 <div class="main">
 
   <!-- Header -->
-  <div class="header">
-    <div>
-      <h1>Web-SCADA Консоль Инженера</h1>
-      <p>Частота обновления UI: до 10 кадров/сек</p>
-    </div>
+  <app-header
+    title="Web-SCADA Консоль Инженера"
+    subtitle="Частота обновления UI: до 10 кадров/сек">
+  </app-header>
 
-    <ws-state-tag
-      [label]="connectionStatus() === 'connected' ? '🟢 Сервер на связи' : '🔴 Нет связи с сервером'"
-      [state]="connectionStatus()">
-    </ws-state-tag>
-  </div>
-
-  <!-- Alarm panel -->
+  <div class="content">
+    <!-- Alarm panel -->
   @if (alarms().length > 0) {
     <ws-card [status]="alarmStatus()">
       <app-alarm-panel></app-alarm-panel>
     </ws-card>
   }
 
-  <!-- Transformer cards -->
-  <div class="gridCard">
+    <!-- Transformer cards -->
+    <div class="gridCard">
     @for (asset of assetList(); track asset.id) {
       <app-transformer-card
         [assetId]="asset.id"
@@ -30,28 +24,29 @@
     }
   </div>
 
-  <!-- Schema -->
-  <ws-card>
-    <app-svg-schema
-      (selectTransformerBreaker)="onSelectTransformerBreaker($event)"
-      (selectTransformer)="onSelectTransformer($event)">
+    <!-- Schema -->
+    <ws-card>
+      <app-svg-schema
+        (selectTransformerBreaker)="onSelectTransformerBreaker($event)"
+        (selectTransformer)="onSelectTransformer($event)">
       </app-svg-schema>
-  </ws-card>
+    </ws-card>
 
-  <!-- Debugger -->
-  <div class="debugger">
-    <div class="debugger__container">
-      <h4>📊 Отладчик буфера (Тегов в памяти: {{ tagsCount() }})</h4>
-      <ws-button
-        variant="primary"
-        (click)="toggleDebug()">
-        {{ showDebug() ? 'Скрыть JSON' : 'Показать JSON' }}
-      </ws-button>
+    <!-- Debugger -->
+    <div class="debugger">
+      <div class="debugger__container">
+        <h4>📊 Отладчик буфера (Тегов в памяти: {{ tagsCount() }})</h4>
+        <ws-button
+          variant="primary"
+          (click)="toggleDebug()">
+          {{ showDebug() ? 'Скрыть JSON' : 'Показать JSON' }}
+        </ws-button>
+      </div>
+
+      @if (showDebug()) {
+        <pre>
+          {{ latestTagsJson() }}</pre>
+        }
     </div>
-
-    @if (showDebug()) {
-      <pre>
-        {{ latestTagsJson() }}</pre>
-      }
   </div>
 </div>

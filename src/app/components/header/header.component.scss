@@ -1,0 +1,48 @@
+:host {
+  position: sticky;
+  top: 0;
+  left: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+  padding: 24px;
+  background: var(--ws-background-color-neutral-default);
+
+  &__profile {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  &__content {
+    display: flex;
+    column-gap: 40px;
+
+    ws-state-tag {
+      flex-shrink: 0;
+    }
+  }
+
+  &__titles {
+    flex-grow: 1;
+
+    h1 {
+      color: var(--ws-text-color-brand-default);
+      margin: 0 0 8px;
+    }
+
+    p {
+      color: var(--ws-text-color-neutral-default);
+      margin: 0;
+    }
+  }
+
+  &__name {
+    color: var(--ws-text-color-neutral-high);
+    font: var(--ws-font-text-base);
+  }
+}

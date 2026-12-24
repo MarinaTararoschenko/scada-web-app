@@ -1,7 +1,7 @@
 export const USERS = [
-    { id: 'u1', username: 'Иван', password: 'operator', role: 'operator', displayName: 'Оператор' },
-    { id: 'u2', username: 'Степан', password: 'engineer', role: 'engineer', displayName: 'Инженер' },
-    { id: 'u3', username: 'Гость',   password: 'viewer',   role: 'viewer',   displayName: 'Наблюдатель' },
+    { id: 'u1', username: 'ivan', password: 'operator', role: 'operator', displayName: 'Иван Иванов' },
+    { id: 'u2', username: 'stepan', password: 'engineer', role: 'engineer', displayName: 'Степан Федоров' },
+    { id: 'u3', username: 'guest', password: 'viewer', role: 'viewer', displayName: 'Гость' },
 ];
 
 export const COMMAND_ROLES = {

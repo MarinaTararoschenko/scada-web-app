@@ -1,28 +1,15 @@
 .main {
-  display: flex;
-  flex-direction: column;
   min-height: 100vh;
-  row-gap: 20px;
-  padding: 30px;
   background: var(--ws-background-color-neutral-default);
   color: var(--ws-text-color-neutral-default);
   font-family: sans-serif;
 }
 
-.header {
+.content {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  h1 {
-    color: var(--ws-text-color-neutral-contrast);
-    margin-bottom: 5px;
-  }
-
-  p {
-    color: var(--ws-text-color-neutral-default);
-    margin-top: 0;
-  }
+  flex-direction: column;
+  row-gap: 20px;
+  padding: 0 24px 24px;
 }
 
 .gridCard {

@@ -5,6 +5,7 @@ import { ScadaAsset } from '@models/scada.model';
 import { SvgSchemaComponent } from '@components/svg-schema/svg-schema.component';
 import { TransformerCardComponent } from '@components/transformer-card/transformer-card.component';
 import { AlarmPanelComponent } from '@components/alarm-panel/alarm-panel.component';
+import { HeaderComponent } from '@components/header/header.component';
 import { ButtonComponent, CardComponent } from 'scada-ui';
 
 @Component({
@@ -13,6 +14,7 @@ import { ButtonComponent, CardComponent } from 'scada-ui';
         SvgSchemaComponent,
         TransformerCardComponent,
         AlarmPanelComponent,
+        HeaderComponent,
         ButtonComponent,
         CardComponent,
     ],
