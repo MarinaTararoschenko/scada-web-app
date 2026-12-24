@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 
-import { AlarmId, ScadaAsset } from '@models/scada.model';
+import { ScadaDataService } from '@services/scada-data.service';
+import { AlarmId } from '@models/scada.model';
 import { TransformerWidgetContainerComponent } from '@components/transformer-widget-container/transformer-widget-container.component';
 import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
 
@@ -21,8 +22,8 @@ import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
     `]
 })
 export class SvgSchemaComponent {
-    alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
-    assets = input.required<ReadonlyMap<string, ScadaAsset>>();
+    private scada = inject(ScadaDataService);
+
     selectTransformerBreaker = output<string>();
     selectTransformer = output<string>();
 
@@ -31,7 +32,7 @@ export class SvgSchemaComponent {
     /**
      * Assets as an array for @for iteration.
      */
-    public assetsArray = computed(() => Array.from(this.assets().values()));
+    public assetsArray = computed(() => Array.from(this.scada.assets().values()));
 
     /**
      * Computes X position for an asset based on its index.
@@ -44,10 +45,11 @@ export class SvgSchemaComponent {
     }
 
     public getAlarmsFor(assetId: string): ReadonlySet<AlarmId> {
-        return this.alarmsMap().get(assetId) ?? this.emptySet;
+        return this.scada.alarmsMap().get(assetId) ?? this.emptySet;
     }
 
     bus04Status = computed<ScadaStatus>(() => {
+        if (this.scada.connectionStatus() === 'disconnected') return 'disconnected';
         const assets = this.assetsArray();
         if (assets.length === 0) return 'normal';
         return assets.every(d => this.getAlarmsFor(d.id).has('sc')) ? 'disconnected' : 'normal';

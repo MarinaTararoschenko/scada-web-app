@@ -22,7 +22,7 @@
       @if (!alarm.isAcknowledged) {
         <ws-button
           variant="primary"
-          (click)="acknowledge.emit({ id: alarm.id, assetId: alarm.assetId })">
+          (click)="scada.acknowledgeAlarm(alarm.id, alarm.assetId)">
           Принять
         </ws-button>
       } @else {

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { Alarm, AlarmId, AlarmSeverity } from '@models/scada.model';
+import { ScadaDataService } from '@services/scada-data.service';
+import {AlarmSeverity } from '@models/scada.model';
 import { ButtonComponent, StatusBadgeComponent } from 'scada-ui';
 
 @Component({
@@ -15,8 +16,9 @@ import { ButtonComponent, StatusBadgeComponent } from 'scada-ui';
     ]
 })
 export class AlarmPanelComponent {
-    alarms = input.required<Alarm[]>();
-    acknowledge = output<{ id: AlarmId, assetId: string }>();
+    public scada = inject(ScadaDataService);
+
+    public alarms = this.scada.alarms;
 
     public readonly AlarmSeverity = AlarmSeverity;
 }

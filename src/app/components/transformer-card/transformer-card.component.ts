@@ -29,12 +29,11 @@ export class TransformerCardComponent {
 
     assetId = input.required<string>();
     title = input.required<string>();
-    alarmsMap = input.required<ReadonlyMap<string, ReadonlySet<AlarmId>>>();
 
     private readonly emptySet: ReadonlySet<AlarmId> = new Set<AlarmId>();
 
     private alarmsList = computed<ReadonlySet<AlarmId>>(() =>
-        this.alarmsMap().get(this.assetId()) ?? this.emptySet
+        this.scadaService.alarmsMap().get(this.assetId()) ?? this.emptySet
     );
 
     private ampSignal = computed(() => this.scadaService.getTagSignal(`${this.assetId()}_AMP`));

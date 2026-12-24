@@ -14,7 +14,7 @@
 
   <g ws-line [x1]="53" [y1]="-17" [x2]="620" [y2]="-17" status="normal"></g>
 
-  <g ws-line [x1]="180" [y1]="202" [x2]="747" [y2]="202" status="normal"></g>
+  <g ws-line [x1]="180" [y1]="202" [x2]="747" [y2]="202" [status]="bus04Status()"></g>
 
   @for (asset of assetsArray(); track asset.id; let i = $index) {
     <g app-transformer-widget-container

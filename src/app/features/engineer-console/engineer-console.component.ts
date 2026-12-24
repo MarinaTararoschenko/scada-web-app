@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { ScadaDataService } from '@services/scada-data.service';
-import { AlarmId, AlarmSeverity, ScadaAsset } from '@models/scada.model';
+import { ScadaAsset } from '@models/scada.model';
 import { SvgSchemaComponent } from '@components/svg-schema/svg-schema.component';
 import { TransformerCardComponent } from '@components/transformer-card/transformer-card.component';
 import { AlarmPanelComponent } from '@components/alarm-panel/alarm-panel.component';
-import { ButtonComponent, CardComponent, ScadaStatus, StateTagComponent } from 'scada-ui';
+import { ButtonComponent, CardComponent } from 'scada-ui';
 
 @Component({
     selector: 'app-engineer-console',
@@ -14,7 +14,6 @@ import { ButtonComponent, CardComponent, ScadaStatus, StateTagComponent } from '
         TransformerCardComponent,
         AlarmPanelComponent,
         ButtonComponent,
-        StateTagComponent,
         CardComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,43 +25,13 @@ export class EngineerConsoleComponent {
 
     // Expose service signals to the template
     public alarms = this.scadaService.alarms;
-    public connectionStatus = this.scadaService.connectionStatus;
+    public alarmStatus = this.scadaService.alarmStatus;
     public tagsCount = this.scadaService.tagsCount;
-    public assets = this.scadaService.assets;
 
     /**
      * Assets as an array for @for iteration.
      */
-    public assetList = computed<ScadaAsset[]>(() => Array.from(this.assets().values()));
-
-    /**
-     * Maps active alarms to their respective assets.
-     * Returns a ReadonlyMap to prevent mutation by consumers.
-     */
-    public alarmsMap = computed<ReadonlyMap<string, ReadonlySet<AlarmId>>>(() => {
-        const map = new Map<string, Set<AlarmId>>();
-
-        for (const asset of this.assetList()) {
-            map.set(asset.id, new Set<AlarmId>());
-        }
-
-        for (const alarm of this.alarms()) {
-            if (alarm.isActive) {
-                map.get(alarm.assetId)?.add(alarm.id);
-            }
-        }
-        return map;
-    });
-
-    public alarmStatus = computed<ScadaStatus | undefined>(() => {
-        let result: ScadaStatus | undefined;
-        for (const a of this.alarms()) {
-            if (!a.isActive || a.isAcknowledged) continue;
-            if (a.severity === AlarmSeverity.Critical) return 'critical';
-            result = 'warning';
-        }
-        return result;
-    });
+    public assetList = computed<ScadaAsset[]>(() => Array.from(this.scadaService.assets().values()));
 
     // Debug panel state
     public showDebug = signal(false);
@@ -73,13 +42,6 @@ export class EngineerConsoleComponent {
      */
     public toggleDebug() {
         this.showDebug.update(v => !v);
-    }
-
-    /**
-     * Acknowledges a specific alarm for a specific asset.
-     */
-    public acknowledgeAlarm(id: AlarmId, assetId: string) {
-        this.scadaService.acknowledgeAlarm(id, assetId);
     }
 
     public onSelectTransformerBreaker(assetId: string) {

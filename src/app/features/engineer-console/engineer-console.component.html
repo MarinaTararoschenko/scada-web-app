@@ -16,10 +16,7 @@
   <!-- Alarm panel -->
   @if (alarms().length > 0) {
     <ws-card [status]="alarmStatus()">
-      <app-alarm-panel
-        [alarms]="alarms()"
-        (acknowledge)="acknowledgeAlarm($event.id, $event.assetId)">
-      </app-alarm-panel>
+      <app-alarm-panel></app-alarm-panel>
     </ws-card>
   }
 
@@ -28,8 +25,7 @@
     @for (asset of assetList(); track asset.id) {
       <app-transformer-card
         [assetId]="asset.id"
-        [title]="asset.displayName"
-        [alarmsMap]="alarmsMap()">
+        [title]="asset.displayName">
       </app-transformer-card>
     }
   </div>
@@ -37,8 +33,6 @@
   <!-- Schema -->
   <ws-card>
     <app-svg-schema
-      [alarmsMap]="alarmsMap()"
-      [assets]="assets()"
       (selectTransformerBreaker)="onSelectTransformerBreaker($event)"
       (selectTransformer)="onSelectTransformer($event)">
       </app-svg-schema>
