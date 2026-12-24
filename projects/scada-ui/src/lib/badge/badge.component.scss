@@ -1,0 +1,34 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font: var(--ws-font-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--neutral {
+    color: var(--ws-text-color-neutral-default);
+    background: var(--ws-background-color-neutral-softest);
+  }
+
+  &--success {
+    color: var(--ws-text-color-success-default);
+    background: var(--ws-background-color-success-high);
+  }
+
+  &--warning {
+    color: var(--ws-text-color-warning-default);
+    background: var(--ws-background-color-warning-high);
+  }
+
+  &--critical {
+    color: var(--ws-text-color-error-default);
+    background: var(--ws-background-color-error-high);
+  }
+
+  &--brand {
+    color: var(--ws-text-color-brand-default);
+    background: var(--ws-background-color-brand-high);
+  }
+}

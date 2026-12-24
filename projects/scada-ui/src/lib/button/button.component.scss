@@ -17,8 +17,18 @@
 
   &--primary {
     color: var(--ws-text-color-neutral-high);
-    background: var(--ws-background-color-neutral-soft);
-    border-color: var(--ws-border-color-neutral-softest);
+    background: var(--ws-background-color-neutral-high);
+    border-color: var(--ws-border-color-neutral-high);
+
+    &:hover:not(:disabled) {
+      background: var(--ws-background-color-neutral-hover);
+    }
+  }
+
+  &--secondary {
+    color: var(--ws-text-color-neutral-high);
+    background: transparent;
+    border-color: var(--ws-border-color-neutral-default);
 
     &:hover:not(:disabled) {
       background: var(--ws-background-color-neutral-hover);

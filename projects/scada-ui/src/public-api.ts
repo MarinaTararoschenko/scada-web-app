@@ -3,6 +3,7 @@
  */
 export * from './lib/models/status';
 export * from './lib/status-badge/status-badge.component';
+export * from './lib/badge/badge.component';
 export * from './lib/button/button.component';
 export * from './lib/metric-card/metric-card.component';
 export * from './lib/card/card.component';

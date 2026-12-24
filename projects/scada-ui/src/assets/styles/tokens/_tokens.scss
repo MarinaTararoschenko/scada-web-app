@@ -27,11 +27,13 @@
   --ws-background-color-neutral-default: var(--ws-palette-neutral-900);
   --ws-background-color-neutral-soft: var(--ws-palette-neutral-850);
   --ws-background-color-neutral-softest: var(--ws-palette-neutral-800);
+  --ws-background-color-neutral-high: var(--ws-palette-neutral-700);
   --ws-background-color-neutral-hover: #2a3344;
 
   --ws-background-color-error-high: rgba(248, 113, 113, 0.14);
   --ws-background-color-warning-high: rgba(251, 191, 36, 0.12);
   --ws-background-color-success-high: rgba(52, 211, 153, 0.12);
+  --ws-background-color-brand-high: rgba(34, 211, 238, 0.12);
 
   /* === Border === */
   --ws-border-color-neutral-softest: var(--ws-palette-neutral-800);

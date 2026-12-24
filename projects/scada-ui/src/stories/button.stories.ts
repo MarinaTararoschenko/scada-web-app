@@ -7,7 +7,7 @@ const meta: Meta<ButtonComponent> = {
     argTypes: {
         variant: {
             control: 'select',
-            options: ['primary'],
+            options: ['primary', 'secondary'],
         },
         disabled: { control: 'boolean' },
         type: {
@@ -26,6 +26,10 @@ type Story = StoryObj<ButtonComponent>;
 
 export const Primary: Story = {
     args: { variant: 'primary', disabled: false, type: 'button' },
+};
+
+export const Secondary: Story = {
+    args: { variant: 'secondary', disabled: false, type: 'button' },
 };
 
 export const Disabled: Story = {
