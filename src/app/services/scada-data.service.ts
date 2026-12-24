@@ -1,13 +1,14 @@
-import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal, inject, effect } from '@angular/core';
+import { Injectable, OnDestroy, NgZone, signal, WritableSignal, Signal, inject, effect, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subject, merge } from 'rxjs';
 import { scan, map, distinctUntilChanged } from 'rxjs/operators';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { ScadaTag, ScadaAsset, Alarm, AlarmId, AlarmRule, TagQuality } from '@models/scada.model';
+import { ScadaTag, ScadaAsset, Alarm, AlarmId, AlarmRule, TagQuality, AlarmSeverity } from '@models/scada.model';
 import { ALARM_RULES } from '@models/alarm-rules.config';
 import { SCADA_TRANSPORT } from '@core/tokens/scada-transport.token';
 import { AuthService } from '@core/services/auth.service';
+import { ScadaStatus } from 'scada-ui';
 
 type BatchAlarmEvent =
     | { type: 'DATA'; tags: ScadaTag[] }
@@ -46,6 +47,33 @@ export class ScadaDataService implements OnDestroy {
     public readonly tagsCount = signal<number>(0);
     public readonly assets = signal<ReadonlyMap<string, ScadaAsset>>(new Map());
     public readonly alarms: Signal<Alarm[]>;
+
+    /** Active alarm ids grouped by asset id. */
+    public readonly alarmsMap = computed<ReadonlyMap<string, ReadonlySet<AlarmId>>>(() => {
+        const map = new Map<string, Set<AlarmId>>();
+
+        for (const asset of this.assets().values()) {
+            map.set(asset.id, new Set<AlarmId>());
+        }
+
+        for (const alarm of this.alarms()) {
+            if (alarm.isActive) {
+                map.get(alarm.assetId)?.add(alarm.id);
+            }
+        }
+        return map;
+    });
+
+    /** Highest severity among unacknowledged active alarms. */
+    public readonly alarmStatus = computed<ScadaStatus | undefined>(() => {
+        let result: ScadaStatus | undefined;
+        for (const a of this.alarms()) {
+            if (!a.isActive || a.isAcknowledged) continue;
+            if (a.severity === AlarmSeverity.Critical) return 'critical';
+            result = 'warning';
+        }
+        return result;
+    });
 
     constructor() {
         this.indexAlarmRules();
