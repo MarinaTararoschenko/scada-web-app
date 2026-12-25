@@ -1,0 +1,29 @@
+<ws-card>
+  <div class="simulator">
+    <h3 class="simulator__title">Симулятор нагрузок и аварий</h3>
+
+    @if (!assetId()) {
+      <p class="simulator__hint">Выберите актив для симуляции.</p>
+    } @else {
+      <div class="simulator__actions">
+        @for (state of states(); track state.code) {
+          <ws-button
+            variant="secondary"
+            (click)="simulate(state.code)">
+            {{ state.label }}
+          </ws-button>
+        }
+
+        <ws-button
+          variant="secondary"
+          (click)="reset()">
+          Сброс
+        </ws-button>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="simulator__error">{{ error() }}</div>
+    }
+  </div>
+</ws-card>

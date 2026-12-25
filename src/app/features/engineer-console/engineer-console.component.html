@@ -8,21 +8,28 @@
 
   <div class="content">
     <!-- Alarm panel -->
-  @if (alarms().length > 0) {
-    <ws-card [status]="alarmStatus()">
-      <app-alarm-panel></app-alarm-panel>
-    </ws-card>
-  }
+    @if (alarms().length > 0) {
+      <ws-card [status]="alarmStatus()">
+        <app-alarm-panel></app-alarm-panel>
+      </ws-card>
+    }
 
     <!-- Transformer cards -->
     <div class="gridCard">
-    @for (asset of assetList(); track asset.id) {
-      <app-transformer-card
-        [assetId]="asset.id"
-        [title]="asset.displayName">
-      </app-transformer-card>
+      @for (asset of assetList(); track asset.id) {
+        <app-transformer-card
+          [assetId]="asset.id"
+          [title]="asset.displayName"
+          [selected]="selectedAssetId() === asset.id"
+          (select)="selectAsset($event)">
+        </app-transformer-card>
+      }
+    </div>
+
+    <!-- Simulator panel -->
+    @if (permissions.canOperate()) {
+      <app-simulator-panel [assetId]="selectedAssetId()"></app-simulator-panel>
     }
-  </div>
 
     <!-- Schema -->
     <ws-card>
@@ -47,6 +54,6 @@
         <pre>
           {{ latestTagsJson() }}</pre>
         }
-    </div>
+  </div>
   </div>
 </div>

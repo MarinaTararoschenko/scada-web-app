@@ -21,6 +21,7 @@ import { ampStatus, transformerStatus, voltStatus } from '@core/utils/scada-stat
             [breakerStatus]="breakerStatus()"
             [transformerStatus]="transformerStatus()"
             [outgoingLineStatus]="outgoingLineStatus()"
+            [clickable]="clickable()"
             (selectBreaker)="selectBreaker.emit()"
             (selectTransformer)="selectTransformer.emit()">
         </svg:g>
@@ -32,6 +33,7 @@ export class TransformerWidgetContainerComponent {
     assetId = input.required<string>();
     title = input<string>();
     activeAlarms = input.required<ReadonlySet<AlarmId>>();
+    clickable = input<boolean>(true);
     selectBreaker = output<void>();
     selectTransformer = output<void>();
 

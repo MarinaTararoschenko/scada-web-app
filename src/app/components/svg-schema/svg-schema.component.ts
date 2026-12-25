@@ -4,6 +4,7 @@ import { ScadaDataService } from '@services/scada-data.service';
 import { AlarmId } from '@models/scada.model';
 import { TransformerWidgetContainerComponent } from '@components/transformer-widget-container/transformer-widget-container.component';
 import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
+import { PermissionService } from '@core/services/permission.service';
 
 @Component({
     selector: 'app-svg-schema',
@@ -18,11 +19,16 @@ import { BusComponent, LineComponent, ScadaStatus } from 'scada-ui';
             flex-direction: column;
             row-gap: 40px;
         }
-        h3 { color: var(--ws-text-color-neutral-default); margin: 0; }
+        h3 {
+            font: var(--ws-font-title-sm);
+            color: var(--ws-text-color-neutral-default);
+            margin: 0;
+        }
     `]
 })
 export class SvgSchemaComponent {
     private scada = inject(ScadaDataService);
+    public permissions = inject(PermissionService);
 
     selectTransformerBreaker = output<string>();
     selectTransformer = output<string>();
@@ -54,4 +60,13 @@ export class SvgSchemaComponent {
         if (assets.length === 0) return 'normal';
         return assets.every(d => this.getAlarmsFor(d.id).has('sc')) ? 'disconnected' : 'normal';
     });
+
+    public onSelectTransformer(assetId: string): void {
+        if (this.permissions.canOperate()) this.selectTransformer.emit(assetId);
+    }
+
+    public onSelectTransformerBreaker(assetId: string): void {
+        if (this.permissions.canOperate()) this.selectTransformerBreaker.emit(assetId);
+    }
+
 }

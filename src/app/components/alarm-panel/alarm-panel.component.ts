@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { ScadaDataService } from '@services/scada-data.service';
-import {AlarmSeverity } from '@models/scada.model';
+import { PermissionService } from '@core/services/permission.service';
+import { AlarmSeverity } from '@models/scada.model';
 import { ButtonComponent, StatusBadgeComponent } from 'scada-ui';
 
 @Component({
@@ -17,6 +18,7 @@ import { ButtonComponent, StatusBadgeComponent } from 'scada-ui';
 })
 export class AlarmPanelComponent {
     public scada = inject(ScadaDataService);
+    public permissions = inject(PermissionService);
 
     public alarms = this.scada.alarms;
 

@@ -8,6 +8,7 @@ import { ScadaTag, ScadaAsset, Alarm, AlarmId, AlarmRule, TagQuality, AlarmSever
 import { ALARM_RULES } from '@models/alarm-rules.config';
 import { SCADA_TRANSPORT } from '@core/tokens/scada-transport.token';
 import { AuthService } from '@core/services/auth.service';
+import { CommandService, AssetStateDef } from '@core/services/command.service';
 import { ScadaStatus } from 'scada-ui';
 
 type BatchAlarmEvent =
@@ -28,6 +29,7 @@ export class ScadaDataService implements OnDestroy {
     private zone = inject(NgZone);
     private auth = inject(AuthService);
     private router = inject(Router);
+    private commandService = inject(CommandService);
 
     private tagSignals = new Map<string, WritableSignal<ScadaTag>>();
     private pendingUpdates = new Map<string, ScadaTag>();
@@ -46,6 +48,7 @@ export class ScadaDataService implements OnDestroy {
     public readonly connectionStatus = signal<'connected' | 'disconnected'>('disconnected');
     public readonly tagsCount = signal<number>(0);
     public readonly assets = signal<ReadonlyMap<string, ScadaAsset>>(new Map());
+    public readonly states = signal<AssetStateDef[]>([]);
     public readonly alarms: Signal<Alarm[]>;
 
     /** Active alarm ids grouped by asset id. */
@@ -124,8 +127,12 @@ export class ScadaDataService implements OnDestroy {
             const token = this.auth.accessToken();
             if (token) {
                 this.transport.connect(token);
+                if (this.states().length === 0) {
+                    this.commandService.getStates().subscribe(states => this.states.set(states));
+                }
             } else {
                 this.transport.disconnect();
+                this.states.set([]);
             }
         });
     }

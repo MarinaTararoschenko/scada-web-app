@@ -19,13 +19,13 @@
         — {{ alarm.message }}
       </div>
 
-      @if (!alarm.isAcknowledged) {
+      @if (!alarm.isAcknowledged && permissions.canAckAlarms()) {
         <ws-button
           variant="primary"
           (click)="scada.acknowledgeAlarm(alarm.id, alarm.assetId)">
           Принять
         </ws-button>
-      } @else {
+      } @else if (alarm.isAcknowledged) {
         <span class="ackText">✓ Принято</span>
       }
     </div>

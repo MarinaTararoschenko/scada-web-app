@@ -22,8 +22,9 @@
        [title]="asset.displayName"
        [activeAlarms]="getAlarmsFor(asset.id)"
        [attr.transform]="getTransform(i)"
-       (selectBreaker)="selectTransformerBreaker.emit(asset.id)"
-       (selectTransformer)="selectTransformer.emit(asset.id)">
+       [clickable]="permissions.canOperate()"
+       (selectBreaker)="onSelectTransformerBreaker(asset.id)"
+       (selectTransformer)="onSelectTransformer(asset.id)">
     </g>
   }
 </svg>
