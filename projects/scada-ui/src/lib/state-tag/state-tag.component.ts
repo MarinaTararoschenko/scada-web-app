@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { ScadaState } from 'scada-ui';
+import { ScadaState } from '../models/status';
 
 @Component({
     selector: 'ws-state-tag',

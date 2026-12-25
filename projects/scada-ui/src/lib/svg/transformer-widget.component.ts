@@ -20,12 +20,14 @@ import { LineComponent } from './line.component';
             [cx]="0" [cy]="-40" [r]="6" [length]="30"
             [state]="breakerState()"
             [status]="breakerStatus()"
+            [clickable]="clickable()"
             (select)="selectBreaker.emit()">
         </svg:g>
 
         <svg:g ws-transformer
             [cx]="0" [cy]="-115" [r]="25" [gap]="16"
             [status]="transformerStatus()"
+            [clickable]="clickable()"
             (select)="selectTransformer.emit()">
         </svg:g>
 
@@ -52,6 +54,7 @@ export class TransformerWidgetComponent {
     breakerStatus = input<ScadaStatus>('normal');
     transformerStatus = input<ScadaStatus>('normal');
     outgoingLineStatus = input<ScadaStatus>('normal');
+    clickable = input<boolean>(true);
     selectBreaker = output<void>();
     selectTransformer = output<void>();
 }

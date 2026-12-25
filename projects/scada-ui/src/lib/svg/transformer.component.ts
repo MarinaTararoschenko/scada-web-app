@@ -8,21 +8,28 @@ import { statusColor } from '../utils/status.utils';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <svg:circle [attr.cx]="cx()" [attr.cy]="cy()" [attr.r]="r()" fill="none"
-                    [style.stroke]="color()" stroke-width="4" />
+                    [style.stroke]="color()" stroke-width="4" [class]="status()" />
         <svg:circle [attr.cx]="cx()" [attr.cy]="cy() - r() - gap()" [attr.r]="r()" fill="none"
-                    [style.stroke]="color()" stroke-width="4" />
-        <svg:rect
-            class="hitbox"
-            [attr.x]="hitboxX()"
-            [attr.y]="hitboxY()"
-            [attr.width]="hitboxWidth()"
-            [attr.height]="hitboxHeight()"
-            style="fill: transparent; cursor: pointer;"
-            (click)="select.emit()" />
+                    [style.stroke]="color()" stroke-width="4" [class]="status()" />
+        @if (clickable()) {
+            <svg:rect
+                class="hitbox"
+                [attr.x]="hitboxX()"
+                [attr.y]="hitboxY()"
+                [attr.width]="hitboxWidth()"
+                [attr.height]="hitboxHeight()"
+                style="fill: transparent; cursor: pointer;"
+                (click)="select.emit()" />
+        }
     `,
     styles: [`
-        :host:hover circle {
-            filter: brightness(1.4);
+        :host:has(.hitbox:hover) circle.normal {
+            filter: brightness(1.3);
+        }
+
+        :host:has(.hitbox:hover) circle.warning,
+        :host:has(.hitbox:hover) circle.critical {
+            opacity: .7;
         }
     `]
 })
@@ -32,6 +39,7 @@ export class TransformerComponent {
     r = input<number>(25);
     gap = input<number>(16);
     status = input<ScadaStatus>('normal');
+    clickable = input<boolean>(true);
     select = output<void>();
 
     color = computed(() => statusColor(this.status()));

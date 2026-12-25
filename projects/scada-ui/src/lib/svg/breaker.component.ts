@@ -10,27 +10,35 @@ import { statusColor } from '../utils/status.utils';
         <svg:line [attr.x1]="cx()" [attr.y1]="cy()" [attr.x2]="cx()" [attr.y2]="cy() - length()"
                   [style.stroke]="color()"
                   stroke-width="6"
+                  [class]="status()"
                   [attr.transform]="state() === 'open' ? 'rotate(30 ' + cx() + ' ' + cy() + ')' : ''" />
         <svg:circle [attr.cx]="cx()" [attr.cy]="cy()" [attr.r]="r()"
                     style="fill: var(--ws-border-color-neutral-default)" />
         <svg:circle [attr.cx]="cx()" [attr.cy]="cy() - length()" [attr.r]="r()"
                     style="fill: var(--ws-border-color-neutral-default)" />
-        <svg:rect
-            class="hitbox"
-            [attr.x]="hitboxX()"
-            [attr.y]="hitboxY()"
-            [attr.width]="hitboxSize()"
-            [attr.height]="hitboxSize()"
-            style="fill: transparent; cursor: pointer;"
-            (click)="select.emit()" />
+        @if (clickable()) {
+            <svg:rect
+                class="hitbox"
+                [attr.x]="hitboxX()"
+                [attr.y]="hitboxY()"
+                [attr.width]="hitboxSize()"
+                [attr.height]="hitboxSize()"
+                style="fill: transparent; cursor: pointer;"
+                (click)="select.emit()" />
+        }
 
     `,
     styles: [`
-        :host:hover line {
+        :host:has(.hitbox:hover) line.normal,
+        :host:has(.hitbox:hover) line.warning {
             stroke-width: 7;
             filter: brightness(1.4);
         }
-        :host:hover circle {
+        :host:has(.hitbox:hover) line.critical {
+            stroke-width: 7;
+            opacity: .7;
+        }
+        :host:has(.hitbox:hover) circle {
             filter: brightness(1.4);
         }
     `]
@@ -42,6 +50,7 @@ export class BreakerComponent {
     length = input<number>(30);
     state = input<'open' | 'closed'>('closed');
     status = input<ScadaStatus>('normal');
+    clickable = input<boolean>(true);
     select = output<void>();
 
     color = computed(() => statusColor(this.status()));

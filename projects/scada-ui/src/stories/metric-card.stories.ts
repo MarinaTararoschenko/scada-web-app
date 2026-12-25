@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { MetricCardComponent } from '../lib/metric-card/metric-card.component';
-import { CardComponent } from 'scada-ui';
+import { CardComponent } from '../lib/card/card.component';
 
 const meta: Meta<MetricCardComponent> = {
     title: 'Atoms/MetricCard',
