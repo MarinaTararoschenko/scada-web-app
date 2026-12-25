@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 const sessions = new Map(); // refreshToken -> { userId, role, expiresAt }
 
-const REFRESH_TTL_MS = 8 * 60 * 60 * 1000;
+const REFRESH_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function createSession(userId, role) {
     const refreshToken = randomUUID();

@@ -1,7 +1,8 @@
-import { findUser, COMMAND_ROLES } from '../domain/users.js';
+import { findUser, getPermissionsByRole, hasPermission } from '../domain/users.js';
 import { createSession, getSession, deleteSession } from '../storage/sessions.js';
 import { issueAccessToken, verifyAccessToken } from '../domain/auth.js';
 import { getAssets, getTags } from '../domain/asset-registry.js';
+import { ASSET_STATES } from '../domain/states.js';
 import { getHistory } from '../storage/history.js';
 import { setAssetState, getAssetStates } from '../domain/simulation.js';
 
@@ -13,10 +14,6 @@ function sendJsonResponse(res, status, data) {
 function getBearerToken(req) {
     const header = req.headers['authorization'] ?? '';
     return header.startsWith('Bearer ') ? header.slice(7) : null;
-}
-
-function isRoleAllowed(role, allowedRoles) {
-    return allowedRoles.includes(role);
 }
 
 function authenticate(req) {
@@ -36,6 +33,7 @@ function handleLogin(ctx) {
         refreshToken,
         role: user.role,
         displayName: user.displayName,
+        permissions: getPermissionsByRole(user.role),
     });
 }
 
@@ -48,6 +46,7 @@ function handleRefresh(ctx) {
     return sendJsonResponse(ctx.res, 200, {
         accessToken: issueAccessToken(user),
         role: session.role,
+        permissions: getPermissionsByRole(session.role),
     });
 }
 
@@ -69,6 +68,13 @@ function handleListTags(ctx) {
     return sendJsonResponse(ctx.res, 200, getTags());
 }
 
+function handleListStates(ctx) {
+    return sendJsonResponse(ctx.res, 200, ASSET_STATES.map(s => ({
+        code: s.code,
+        label: s.label,
+    })));
+}
+
 function handleGetHistory(ctx) {
     const tagId = ctx.url.searchParams.get('tagId');
     const from = Number(ctx.url.searchParams.get('from') ?? 0);
@@ -78,21 +84,21 @@ function handleGetHistory(ctx) {
 }
 
 function handleSimulateFault(ctx) {
-    if (!isRoleAllowed(ctx.payload.role, COMMAND_ROLES.fault)) {
+    if (!hasPermission(ctx.payload.role, 'control:operate')) {
         return sendJsonResponse(ctx.res, 403, { error: 'Forbidden' });
     }
-    const { assetId, stateIndex } = ctx.body ?? {};
-    const ok = setAssetState(assetId, stateIndex);
+    const { assetId, state } = ctx.body ?? {};
+    const ok = setAssetState(assetId, state);
     return ok
         ? sendJsonResponse(ctx.res, 200, { ok: true })
-        : sendJsonResponse(ctx.res, 400, { error: 'Unknown asset' });
+        : sendJsonResponse(ctx.res, 400, { error: 'Unknown asset or state' });
 }
 
 function handleResetStates(ctx) {
-    if (!isRoleAllowed(ctx.payload.role, COMMAND_ROLES.reset)) {
+    if (!hasPermission(ctx.payload.role, 'control:operate')) {
         return sendJsonResponse(ctx.res, 403, { error: 'Forbidden' });
     }
-    for (const id of getAssetStates().keys()) setAssetState(id, 0);
+    for (const id of getAssetStates().keys()) setAssetState(id, 'NORMAL');
     return sendJsonResponse(ctx.res, 200, { ok: true });
 }
 
@@ -105,6 +111,7 @@ const PROTECTED_ROUTES = [
     { method: 'POST', path: '/api/auth/logout',    handler: handleLogout },
     { method: 'GET',  path: '/api/assets',         handler: handleListAssets },
     { method: 'GET',  path: '/api/tags',           handler: handleListTags },
+    { method: 'GET',  path: '/api/states',         handler: handleListStates },
     { method: 'GET',  path: '/api/history',        handler: handleGetHistory },
     { method: 'POST', path: '/api/commands/fault', handler: handleSimulateFault },
     { method: 'POST', path: '/api/commands/reset', handler: handleResetStates },

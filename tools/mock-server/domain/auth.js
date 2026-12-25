@@ -5,7 +5,7 @@ if (!SECRET) {
     throw new Error('JWT_SECRET environment variable is required');
 }
 
-const ACCESS_TTL_MS = 15 * 60 * 1000;
+const ACCESS_TTL_MS = 24 * 60 * 60 * 1000;
 
 function base64url(input) {
     return Buffer.from(input).toString('base64url');

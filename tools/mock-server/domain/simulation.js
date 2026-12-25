@@ -1,24 +1,14 @@
 import { jitter, getQuality } from './telemetry.js';
 import { getAssetIds } from './asset-registry.js';
 import { pushHistory } from '../storage/history.js';
+import { NORMAL_STATE, findStateByCode } from './states.js';
 
-// Nominal values for a transformer. All transformers share the same type,
-// so the base is the same; jitter on each tick makes the readings differ
-// like real sensors would.
-export const STATES = [
-    { name: 'NORMAL',        current: 210, voltage: 10.30 },
-    { name: 'OVERLOAD',      current: 220, voltage: 10.30 },
-    { name: 'SHORT_CIRCUIT', current: 310, voltage: 9.80  },
-    { name: 'UNDERVOLTAGE',  current: 210, voltage: 9.90  },
-    { name: 'OVERVOLTAGE',   current: 210, voltage: 10.70 },
-];
-
-const assetStates = new Map(); // assetId -> { stateIndex }
+const assetStates = new Map(); // assetId -> { state: code }
 
 export function initSimulation() {
     assetStates.clear();
     for (const id of getAssetIds()) {
-        assetStates.set(id, { stateIndex: 0 });
+        assetStates.set(id, { state: NORMAL_STATE.code });
     }
 }
 
@@ -26,10 +16,11 @@ export function getAssetStates() {
     return assetStates;
 }
 
-export function setAssetState(assetId, stateIndex) {
+export function setAssetState(assetId, code) {
     const state = assetStates.get(assetId);
     if (!state) return false;
-    state.stateIndex = stateIndex;
+    if (!findStateByCode(code)) return false;
+    state.state = code;
     return true;
 }
 
@@ -38,7 +29,7 @@ export function setAssetState(assetId, stateIndex) {
 export function buildTelemetryPackage(now) {
     const tagsPackage = [];
     for (const [assetId, state] of assetStates.entries()) {
-        const stateDef = STATES[state.stateIndex];
+        const stateDef = findStateByCode(state.state) ?? NORMAL_STATE;
         tagsPackage.push(
             { id: `${assetId}_AMP`,  value: jitter(stateDef.current),  quality: getQuality(), timestamp: now },
             { id: `${assetId}_VOLT`, value: jitter(stateDef.voltage),  quality: getQuality(), timestamp: now },

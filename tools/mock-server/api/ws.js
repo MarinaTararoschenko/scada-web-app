@@ -1,6 +1,6 @@
 import { WebSocketServer } from 'ws';
 import { verifyAccessToken } from '../domain/auth.js';
-import { COMMAND_ROLES } from '../domain/users.js';
+import { hasPermission } from '../domain/users.js';
 import { getAssets, getTags } from '../domain/asset-registry.js';
 import { buildTelemetryPackage, setAssetState, getAssetStates } from '../domain/simulation.js';
 
@@ -11,24 +11,24 @@ function sendHandshake(ws) {
 }
 
 function handleCommand(ws, msg, payload) {
-    const { action, assetId, stateIndex } = msg;
+    const { action, assetId, state } = msg;
 
     if (action === 'fault') {
-        if (!COMMAND_ROLES.fault.includes(payload.role)) {
+        if (!hasPermission(payload.role, 'control:operate')) {
             ws.send(JSON.stringify({ type: 'command_result', action, ok: false, error: 'Forbidden' }));
             return;
         }
-        const ok = setAssetState(assetId, stateIndex);
+        const ok = setAssetState(assetId, state);
         ws.send(JSON.stringify({ type: 'command_result', action, ok }));
         return;
     }
 
     if (action === 'reset') {
-        if (!COMMAND_ROLES.reset.includes(payload.role)) {
+        if (!hasPermission(payload.role, 'control:operate')) {
             ws.send(JSON.stringify({ type: 'command_result', action, ok: false, error: 'Forbidden' }));
             return;
         }
-        for (const id of getAssetStates().keys()) setAssetState(id, 0);
+        for (const id of getAssetStates().keys()) setAssetState(id, 'NORMAL');
         ws.send(JSON.stringify({ type: 'command_result', action, ok: true }));
         return;
     }
