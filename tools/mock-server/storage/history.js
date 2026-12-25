@@ -19,10 +19,9 @@ export function getHistory(tagId, from, to) {
     return buf.filter(p => p.timestamp >= from && p.timestamp <= to);
 }
 
-export function getHistorySnapshot() {
-    const result = {};
-    for (const [tagId, buf] of buffers.entries()) {
-        result[tagId] = buf;
-    }
-    return result;
+export function getHistoryForTags(tagIds, from, to) {
+    return tagIds.map(tagId => ({
+        tagId,
+        points: getHistory(tagId, from, to),
+    }));
 }

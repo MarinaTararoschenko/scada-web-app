@@ -2,6 +2,7 @@ import http from 'node:http';
 import { handleRestRequest } from './api/rest.js';
 import { createWsServer } from './api/ws.js';
 import { initAssetRegistry } from './domain/asset-registry.js';
+import { initAlarmRules } from './domain/alarm-rules.js';
 import { initSimulation } from './domain/simulation.js';
 import { cleanupExpiredSessions } from './storage/sessions.js';
 
@@ -9,6 +10,7 @@ const HTTP_PORT = 8082;
 const WS_PORT = 8081;
 
 initAssetRegistry();
+initAlarmRules();
 initSimulation();
 
 const server = http.createServer((req, res) => {

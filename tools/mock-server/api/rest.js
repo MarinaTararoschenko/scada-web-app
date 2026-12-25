@@ -3,8 +3,10 @@ import { createSession, getSession, deleteSession } from '../storage/sessions.js
 import { issueAccessToken, verifyAccessToken } from '../domain/auth.js';
 import { getAssets, getTags } from '../domain/asset-registry.js';
 import { ASSET_STATES } from '../domain/states.js';
-import { getHistory } from '../storage/history.js';
+import { getHistoryForTags } from '../storage/history.js';
 import { setAssetState, getAssetStates } from '../domain/simulation.js';
+import { getAlarms, acknowledgeAlarm } from '../domain/alarm-engine.js';
+import { getAlarmLog } from '../storage/alarm-log.js';
 
 function sendJsonResponse(res, status, data) {
     res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -76,17 +78,47 @@ function handleListStates(ctx) {
 }
 
 function handleGetHistory(ctx) {
-    const tagId = ctx.url.searchParams.get('tagId');
-    const from = Number(ctx.url.searchParams.get('from') ?? 0);
+    const tagIdsParam = ctx.url.searchParams.get('tagIds');
+    if (!tagIdsParam) return sendJsonResponse(ctx.res, 400, { error: 'tagIds is required' });
+
+    const tagIds = tagIdsParam.split(',').map(s => s.trim()).filter(Boolean);
+    if (tagIds.length === 0) return sendJsonResponse(ctx.res, 400, { error: 'tagIds is required' });
+
     const to = Number(ctx.url.searchParams.get('to') ?? Date.now());
-    if (!tagId) return sendJsonResponse(ctx.res, 400, { error: 'tagId is required' });
-    return sendJsonResponse(ctx.res, 200, { tagId, points: getHistory(tagId, from, to) });
+    const from = Number(ctx.url.searchParams.get('from') ?? (to - 10 * 60 * 1000));
+
+    return sendJsonResponse(ctx.res, 200, { series: getHistoryForTags(tagIds, from, to) });
+}
+
+function handleListAlarms(ctx) {
+    return sendJsonResponse(ctx.res, 200, getAlarms());
+}
+
+function handleGetAlarmHistory(ctx) {
+    const to = Number(ctx.url.searchParams.get('to') ?? Date.now());
+    const from = Number(ctx.url.searchParams.get('from') ?? (to - 10 * 60 * 1000));
+    const assetId = ctx.url.searchParams.get('assetId') ?? undefined;
+
+    return sendJsonResponse(ctx.res, 200, getAlarmLog(from, to, assetId));
+}
+
+function handleAckAlarm(ctx) {
+    if (!hasPermission(ctx.payload.role, 'alarms:ack')) {
+        return sendJsonResponse(ctx.res, 403, { error: 'Forbidden' });
+    }
+
+    const { id, assetId } = ctx.body ?? {};
+    const ok = acknowledgeAlarm(id, assetId);
+    return ok
+        ? sendJsonResponse(ctx.res, 200, { ok: true })
+        : sendJsonResponse(ctx.res, 400, { error: 'Alarm not found or already acknowledged' });
 }
 
 function handleSimulateFault(ctx) {
     if (!hasPermission(ctx.payload.role, 'control:operate')) {
         return sendJsonResponse(ctx.res, 403, { error: 'Forbidden' });
     }
+
     const { assetId, state } = ctx.body ?? {};
     const ok = setAssetState(assetId, state);
     return ok
@@ -98,21 +130,28 @@ function handleResetStates(ctx) {
     if (!hasPermission(ctx.payload.role, 'control:operate')) {
         return sendJsonResponse(ctx.res, 403, { error: 'Forbidden' });
     }
-    for (const id of getAssetStates().keys()) setAssetState(id, 'NORMAL');
+
+    for (const id of getAssetStates().keys()) {
+        setAssetState(id, 'NORMAL');
+    }
+
     return sendJsonResponse(ctx.res, 200, { ok: true });
 }
 
 const PUBLIC_ROUTES = [
-    { method: 'POST', path: '/api/auth/login',   handler: handleLogin },
+    { method: 'POST', path: '/api/auth/login', handler: handleLogin },
     { method: 'POST', path: '/api/auth/refresh', handler: handleRefresh },
 ];
 
 const PROTECTED_ROUTES = [
-    { method: 'POST', path: '/api/auth/logout',    handler: handleLogout },
-    { method: 'GET',  path: '/api/assets',         handler: handleListAssets },
-    { method: 'GET',  path: '/api/tags',           handler: handleListTags },
-    { method: 'GET',  path: '/api/states',         handler: handleListStates },
-    { method: 'GET',  path: '/api/history',        handler: handleGetHistory },
+    { method: 'POST', path: '/api/auth/logout', handler: handleLogout },
+    { method: 'GET', path: '/api/assets', handler: handleListAssets },
+    { method: 'GET', path: '/api/tags', handler: handleListTags },
+    { method: 'GET', path: '/api/states', handler: handleListStates },
+    { method: 'GET', path: '/api/history', handler: handleGetHistory },
+    { method: 'GET', path: '/api/alarms', handler: handleListAlarms },
+    { method: 'GET', path: '/api/alarms/history', handler: handleGetAlarmHistory },
+    { method: 'POST', path: '/api/alarms/ack', handler: handleAckAlarm },
     { method: 'POST', path: '/api/commands/fault', handler: handleSimulateFault },
     { method: 'POST', path: '/api/commands/reset', handler: handleResetStates },
 ];
@@ -120,19 +159,17 @@ const PROTECTED_ROUTES = [
 export function handleRestRequest(req, res, body) {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const method = req.method;
-
     const publicRoute = PUBLIC_ROUTES.find(r => r.method === method && r.path === url.pathname);
-    if (publicRoute) {
-        return publicRoute.handler({ req, res, body, url });
-    }
+
+    if (publicRoute) return publicRoute.handler({ req, res, body, url });
 
     const payload = authenticate(req);
+
     if (!payload) return sendJsonResponse(res, 401, { error: 'Unauthorized' });
 
     const protectedRoute = PROTECTED_ROUTES.find(r => r.method === method && r.path === url.pathname);
-    if (protectedRoute) {
-        return protectedRoute.handler({ req, res, body, payload, url });
-    }
+
+    if (protectedRoute) return protectedRoute.handler({ req, res, body, payload, url });
 
     return sendJsonResponse(res, 404, { error: 'Not found' });
 }

@@ -5,8 +5,8 @@
       "type": "transformer",
       "displayName": "Трансформатор Т-1",
       "tags": [
-        { "id": "TR_01_AMP",  "unit": "A",  "kind": "analog" },
-        { "id": "TR_01_VOLT", "unit": "kV", "kind": "analog" }
+        { "id": "TR_01_AMP",  "unit": "А",  "kind": "analog" },
+        { "id": "TR_01_VOLT", "unit": "кВ", "kind": "analog" }
       ]
     },
     {
@@ -14,8 +14,8 @@
       "type": "transformer",
       "displayName": "Трансформатор Т-2",
       "tags": [
-        { "id": "TR_02_AMP",  "unit": "A",  "kind": "analog" },
-        { "id": "TR_02_VOLT", "unit": "kV", "kind": "analog" }
+        { "id": "TR_02_AMP",  "unit": "А",  "kind": "analog" },
+        { "id": "TR_02_VOLT", "unit": "кВ", "kind": "analog" }
       ]
     },
     {
@@ -23,8 +23,8 @@
       "type": "transformer",
       "displayName": "Трансформатор Т-3",
       "tags": [
-        { "id": "TR_03_AMP",  "unit": "A",  "kind": "analog" },
-        { "id": "TR_03_VOLT", "unit": "kV", "kind": "analog" }
+        { "id": "TR_03_AMP",  "unit": "А",  "kind": "analog" },
+        { "id": "TR_03_VOLT", "unit": "кВ", "kind": "analog" }
       ]
     }
   ]
