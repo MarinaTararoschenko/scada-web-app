@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { ScadaStatus } from '../models/status';
 import { BreakerComponent } from './breaker.component';
@@ -37,10 +37,10 @@ import { LineComponent } from './line.component';
             <svg:g ws-tag-label [value]="title()!" [y]="30" />
         }
         @if (amp() !== undefined) {
-            <svg:g ws-tag-label [value]="amp()! + ' A'" [y]="50" [status]="ampStatus()" />
+            <svg:g ws-tag-label [value]="amp()! + ' ' + ampUnit()" [y]="50" [status]="ampStatus()" />
         }
         @if (volt() !== undefined) {
-            <svg:g ws-tag-label [value]="volt()! + ' кВ'" [y]="70" [status]="voltStatus()" />
+            <svg:g ws-tag-label [value]="volt()! + ' ' + voltUnit()" [y]="70" [status]="voltStatus()" />
         }
     `
 })
@@ -48,6 +48,8 @@ export class TransformerWidgetComponent {
     title = input<string>();
     amp = input<number>();
     volt = input<number>();
+    ampUnit = input.required<string>();
+    voltUnit = input.required<string>();
     ampStatus = input<ScadaStatus>('normal');
     voltStatus = input<ScadaStatus>('normal');
     breakerState = input<'open' | 'closed'>('closed');

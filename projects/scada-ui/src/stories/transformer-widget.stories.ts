@@ -8,6 +8,8 @@ const meta: Meta<TransformerWidgetComponent> = {
         title: { control: 'text' },
         amp: { control: 'number' },
         volt: { control: 'number' },
+        ampUnit: { control: 'text' },
+        voltUnit: { control: 'text' },
         ampStatus: {
             control: 'select',
             options: ['normal', 'warning', 'critical', 'disconnected'],
@@ -34,6 +36,7 @@ const meta: Meta<TransformerWidgetComponent> = {
         template: `<svg viewBox="0 0 200 350" width="200" height="350">
             <g ws-transformer-widget
                [title]="title" [amp]="amp" [volt]="volt"
+               [ampUnit]="ampUnit" [voltUnit]="voltUnit"
                [ampStatus]="ampStatus" [voltStatus]="voltStatus"
                [breakerState]="breakerState" [breakerStatus]="breakerStatus"
                [transformerStatus]="transformerStatus"
@@ -50,6 +53,8 @@ export const Normal: Story = {
         title: 'Трансформатор Т-1',
         amp: 210,
         volt: 10.3,
+        ampUnit: 'А',
+        voltUnit: 'кВ',
         ampStatus: 'normal',
         voltStatus: 'normal',
         breakerState: 'closed',
@@ -63,6 +68,8 @@ export const ShortCircuit: Story = {
         title: 'Трансформатор Т-1',
         amp: 310,
         volt: 9.8,
+        ampUnit: 'А',
+        voltUnit: 'кВ',
         ampStatus: 'critical',
         voltStatus: 'critical',
         breakerState: 'open',
@@ -75,6 +82,8 @@ export const WithoutTitle: Story = {
     args: {
         amp: 210,
         volt: 10.3,
+        ampUnit: 'А',
+        voltUnit: 'кВ',
         ampStatus: 'normal',
         voltStatus: 'normal',
         breakerState: 'closed',

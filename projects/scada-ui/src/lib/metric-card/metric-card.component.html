@@ -3,19 +3,19 @@
 <div class="metricCard__row">
   <span class="metricCard__label">Ток:</span>
   <span class="metricCard__value" [class]="'metricCard__value--' + ampStatus()">
-    {{ amp() }} <span class="metricCard__unit">А</span>
+    {{ amp() }} <span class="metricCard__unit">{{ ampUnit() }}</span>
   </span>
 </div>
 
 <div class="metricCard__row">
   <span class="metricCard__label">Напряжение:</span>
   <span class="metricCard__value" [class]="'metricCard__value--' + voltStatus()">
-    {{ volt() }} <span class="metricCard__unit">кВ</span>
+    {{ volt() }} <span class="metricCard__unit">{{ voltUnit() }}</span>
   </span>
 </div>
 
 @if (alarmLabel()) {
-  <div class="metricCard__alarm" [class]="'metricCard__alarm--' + (alarmStatus() ?? 'normal')">
-    {{ alarmLabel() }}
-  </div>
+<div class="metricCard__alarm" [class]="'metricCard__alarm--' + (alarmStatus() ?? 'normal')">
+  {{ alarmLabel() }}
+</div>
 }
