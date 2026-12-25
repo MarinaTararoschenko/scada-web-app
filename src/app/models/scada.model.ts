@@ -34,13 +34,31 @@ export interface Alarm {
     severity: AlarmSeverity;
     isAcknowledged: boolean;
     isActive: boolean;
+    triggeredAt: number;
+    ackedAt: number | null;
+    resetAt: number | null;
 }
 
-export interface AlarmRule {
+export interface AlarmHistoryEntry {
     id: AlarmId;
-    tagId: string;
+    assetId: string;
     message: string;
     severity: AlarmSeverity;
-    triggerCondition: (tag: ScadaTag) => boolean;
-    resetCondition?: (tag: ScadaTag) => boolean;
+    triggeredAt: number;
+    resetAt?: number;
+    ackedAt?: number;
+}
+
+export const TagKind = {
+    Analog: 'analog',
+    Digital: 'digital',
+} as const;
+
+export type TagKind = typeof TagKind[keyof typeof TagKind];
+
+export interface ScadaTagDef {
+    id: string;
+    assetId: string;
+    unit: string;
+    kind: TagKind;
 }

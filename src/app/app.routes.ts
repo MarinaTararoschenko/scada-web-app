@@ -18,4 +18,12 @@ export const routes: Routes = [
                 (m) => m.EngineerConsoleComponent
             ),
     },
+    {
+        path: 'trends',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./features/trends/trends.component').then(
+                (m) => m.TrendsComponent
+            ),
+    },
 ];

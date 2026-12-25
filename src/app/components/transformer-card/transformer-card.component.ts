@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { CardComponent, MetricCardComponent, ScadaStatus } from 'scada-ui';
 
 import { ScadaDataService } from '@services/scada-data.service';
+import { PermissionService } from '@core/services/permission.service';
 import { AlarmId } from '@models/scada.model';
 import { alarmLabel, alarmStatus, ampStatus, voltStatus } from '@core/utils/scada-status.utils';
-import { PermissionService } from '@core/services/permission.service';
 
 @Component({
     selector: 'app-transformer-card',
@@ -12,15 +12,16 @@ import { PermissionService } from '@core/services/permission.service';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MetricCardComponent, CardComponent],
     template: `
-        <ws-card
-            [clickable]="permissions.canOperate()"
-            [status]="selected() ? 'normal' : undefined"
-            [selected]="selected()"
-            (onClick)="select.emit(assetId())">
+        <ws-card [status]="selected() ? 'normal' : undefined"
+                 [selected]="selected()"
+                 [clickable]="permissions.canOperate()"
+                 (onClick)="select.emit(assetId())">
             <ws-metric-card
               [title]="title()"
               [amp]="ampValue()"
               [volt]="voltValue()"
+              [ampUnit]="ampUnit()"
+              [voltUnit]="voltUnit()"
               [ampStatus]="ampStatus()"
               [voltStatus]="voltStatus()"
               [alarmLabel]="alarmLabel()"
@@ -50,6 +51,13 @@ export class TransformerCardComponent {
 
     ampValue = computed(() => this.ampSignal()().value);
     voltValue = computed(() => this.voltSignal()().value);
+
+    ampUnit = computed(() =>
+        this.scadaService.tags().find(t => t.id === `${this.assetId()}_AMP`)?.unit ?? ''
+    );
+    voltUnit = computed(() =>
+        this.scadaService.tags().find(t => t.id === `${this.assetId()}_VOLT`)?.unit ?? ''
+    );
 
     hasShortCircuit = computed(() => this.alarmsList().has('sc'));
     hasOverload = computed(() => this.alarmsList().has('overload'));

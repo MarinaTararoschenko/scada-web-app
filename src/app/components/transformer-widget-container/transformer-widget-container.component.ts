@@ -15,6 +15,8 @@ import { ampStatus, transformerStatus, voltStatus } from '@core/utils/scada-stat
             [title]="title()"
             [amp]="ampValue()"
             [volt]="voltValue()"
+            [ampUnit]="ampUnit()"
+            [voltUnit]="voltUnit()"
             [ampStatus]="ampStatus()"
             [voltStatus]="voltStatus()"
             [breakerState]="breakerState()"
@@ -42,6 +44,13 @@ export class TransformerWidgetContainerComponent {
 
     ampValue = computed(() => this.ampTag().value);
     voltValue = computed(() => this.voltTag().value);
+
+    ampUnit = computed(() =>
+        this.scadaService.tags().find(t => t.id === `${this.assetId()}_AMP`)?.unit ?? ''
+    );
+    voltUnit = computed(() =>
+        this.scadaService.tags().find(t => t.id === `${this.assetId()}_VOLT`)?.unit ?? ''
+    );
 
     private isConnected = computed(() => this.scadaService.connectionStatus() === 'connected');
     private isShortCircuit = computed(() => this.activeAlarms().has('sc'));

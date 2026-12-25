@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '@core/services/auth.service';
 import { ROLE_LABELS } from '@core/models/user.model';
@@ -9,7 +9,7 @@ import { BadgeComponent, ButtonComponent, StateTagComponent } from 'scada-ui';
 @Component({
     selector: 'app-header',
     standalone: true,
-    imports: [BadgeComponent, ButtonComponent, StateTagComponent],
+    imports: [BadgeComponent, ButtonComponent, StateTagComponent, RouterLink, RouterLinkActive],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './header.component.html',
     styleUrl: './header.component.scss'

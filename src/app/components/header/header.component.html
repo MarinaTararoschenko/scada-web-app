@@ -1,12 +1,20 @@
 <div class="header">
 
-  <div class="header__profile">
-    <span class="header__name">{{ displayName() }}</span>
-    @if (roleLabel()) {
-      <ws-badge variant="brand" [label]="roleLabel()" />
-    }
-    <ws-button variant="secondary" (click)="logout()">Выйти</ws-button>
+  <div class="header__top">
+    <nav class="header__nav">
+      <a routerLink="/engineer-console" routerLinkActive="active">Консоль</a>
+      <a routerLink="/trends" routerLinkActive="active">Тренды</a>
+    </nav>
+    
+    <div class="header__profile">
+      <span class="header__name">{{ displayName() }}</span>
+      @if (roleLabel()) {
+        <ws-badge variant="brand" [label]="roleLabel()" />
+      }
+      <ws-button variant="secondary" (click)="logout()">Выйти</ws-button>
+    </div>
   </div>
+
 
   <div class="header__content">
     <div class="header__titles">

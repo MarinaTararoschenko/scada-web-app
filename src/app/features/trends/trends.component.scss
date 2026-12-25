@@ -1,0 +1,48 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  row-gap: 20px;
+  padding: 30px;
+  background: var(--ws-background-color-neutral-default);
+  color: var(--ws-text-color-neutral-default);
+  font-family: sans-serif;
+}
+
+.trends {
+  &__selector {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+    width: 100%;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--ws-text-color-neutral-contrast);
+    font: var(--ws-font-title-sm);
+  }
+
+  &__assets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__chart {
+    width: 100%;
+    height: 420px;
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--ws-text-color-neutral-default);
+    font: var(--ws-font-text-base);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--ws-text-color-error-default);
+    font: var(--ws-font-text-base);
+  }
+}

@@ -1,0 +1,45 @@
+<div class="main">
+
+  <!-- Header -->
+  <app-header
+    title="Тренды"
+    subtitle="История параметров за последние 10 минут">
+  </app-header>
+
+  <!-- Asset selector -->
+  <ws-card>
+    <div class="trends__selector">
+      <h3 class="trends__title">Выберите трансформатор</h3>
+      <div class="trends__assets">
+        @for (asset of assets(); track asset.id) {
+          <ws-button
+            [variant]="selectedAssetId() === asset.id ? 'primary' : 'secondary'"
+            (click)="selectAsset(asset.id)">
+            {{ asset.displayName }}
+          </ws-button>
+        }
+      </div>
+    </div>
+  </ws-card>
+
+  <!-- Chart -->
+  @if (loading()) {
+    <ws-card>
+      <p class="trends__hint">Загрузка истории...</p>
+    </ws-card>
+  } @else if (error()) {
+    <ws-card>
+      <p class="trends__error">{{ error() }}</p>
+    </ws-card>
+  } @else if (chartSeries().length > 0) {
+    <ws-card>
+      <div class="trends__chart">
+        <ws-trend-chart [series]="chartSeries()" [alarms]="chartAlarms()"></ws-trend-chart>
+      </div>
+    </ws-card>
+  } @else {
+    <ws-card>
+      <p class="trends__hint">Выберите трансформатор, чтобы увидеть тренды.</p>
+    </ws-card>
+  }
+</div>
